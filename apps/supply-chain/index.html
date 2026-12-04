@@ -176,6 +176,39 @@
         footer { text-align: center; font-size: .75rem; color: var(--text-muted); padding: 0 1rem 2rem; }
         footer a { color: var(--color-navy); }
 
+        /* --- Desktop: fixed, compact control column ---
+           The controls stay in view while the results scroll, so every change can be
+           watched in the charts. Each slider is one row: label · slider · value. */
+        @media (min-width: 981px) {
+            .main-container { align-items: flex-start; gap: 1.5rem; padding-top: 1.25rem; }
+            .left-col {
+                width: 340px; min-width: 340px; flex: none; gap: .7rem;
+                position: sticky; top: var(--header-h, 76px);
+                max-height: calc(100vh - var(--header-h, 76px) - 1rem);
+                overflow-y: auto; overscroll-behavior: contain;
+                padding: 0 4px 4px 0; scrollbar-width: thin;
+            }
+            .left-col > .card { flex: none; }
+            .left-col .card-header { padding: .55rem .9rem; }
+            .left-col .card-header h2 { font-size: .85rem; }
+            .left-col .card-content { padding: .7rem .9rem .8rem; gap: .5rem; }
+            .left-col .control-group { gap: .3rem; }
+            .left-col .control-group:has(.input-row) {
+                display: grid; grid-template-columns: minmax(0, 1fr) 160px; align-items: center; column-gap: .6rem;
+            }
+            .left-col .control-group:has(.input-row) .control-header { flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; }
+            .left-col .control-label { font-size: .78rem; line-height: 1.2; }
+            .left-col .control-units { font-size: .66rem; line-height: 1.2; }
+            .left-col .input-row { gap: .45rem; min-width: 0; }
+            .left-col .input-row input[type="range"] { min-width: 0; width: 100%; }
+            .left-col input[type="number"] { width: 62px; padding: .2rem .35rem; font-size: .76rem; }
+            .left-col select { padding: .35rem .5rem; font-size: .8rem; }
+            .left-col .seg button { padding: .3rem .4rem; font-size: .74rem; }
+            .left-col .hint, .left-col .opt-text { font-size: .7rem; line-height: 1.4; }
+            .left-col .control-group.hidden { margin-top: -.5rem; }
+            .left-col .btn-full { padding: .55rem; font-size: .85rem; }
+        }
+
         @media (max-width: 1200px) {
             .kpi-row { grid-template-columns: repeat(3, 1fr); }
             .chart-grid { grid-template-columns: 1fr; }
@@ -780,6 +813,10 @@
             Object.entries(vals).forEach(([k, v]) => setControl(k, v));
             runSimulationAndRender(true);
         }
+
+        // The control column sticks just below the sticky header, whatever its height.
+        const syncHeader = () => document.documentElement.style.setProperty('--header-h', (document.querySelector('.header').offsetHeight + 12) + 'px');
+        syncHeader(); addEventListener('resize', syncHeader);
 
         function toggleCard(header) {
             const content = header.nextElementSibling, open = content.style.display !== 'none';

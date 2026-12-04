@@ -1000,6 +1000,9 @@
       const focus = S.lab && S.mode === 'turn' ? car.position : diffWorld();
       key.position.set(focus.x + 3, 6, focus.z + 2); key.target.position.copy(focus);
       const turnMode = S.lab && S.mode === 'turn';
+      // The turning view is a wide top-down track: a shadow map chasing the moving
+      // car over a 10x-scaled ground only produces flickering black tiles there.
+      if (key.castShadow === turnMode) { key.castShadow = !turnMode; shadowCatcher.visible = !turnMode; }
       if (turnMode) ground.position.set(0, 0, 0); else ground.position.set(focus.x, 0, focus.z);
       shadowCatcher.position.set(focus.x, 0.001, focus.z);
       const gs = S.lab && S.mode === 'turn' ? Math.max(4, Math.min(12, (ph.R < 400 ? ph.R : 20) / 3)) : 1;
