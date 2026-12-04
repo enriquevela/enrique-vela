@@ -5,499 +5,217 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Supply Chain: Inventory Control Simulator</title>
-    <!-- Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Chart.js pinned to a fixed version so a future major release cannot break the page -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
     <style>
         :root {
-            --bg-color: #f8f9fa;
-            --text-color: #343a40;
+            --bg-color: #f6f7f9;
+            --text-color: #2b3138;
             --text-muted: #6c757d;
-            --border-color: #dee2e6;
+            --border-color: #e3e6ea;
             --card-bg: #ffffff;
-            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.1);
-            --header-bg: #ffffff;
+            --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 12px rgba(16, 24, 40, 0.05);
 
-            /* Core Palette */
             --color-navy: #1e3a5f;
             --color-teal: #2a9d8f;
             --color-coral: #e76f51;
             --color-amber: #e9c46a;
             --color-purple: #6a4c93;
             --color-grey: #adb5bd;
-
             --color-navy-hover: #152945;
-            --color-teal-light: rgba(42, 157, 143, 0.15);
-            --color-coral-light: rgba(231, 111, 81, 0.15);
 
-            --radius-sm: 4px;
-            --radius-md: 8px;
-            --radius-lg: 12px;
-
-            --transition-speed: 0.3s;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --transition-speed: 0.25s;
+            --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Inter', sans-serif;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        ::selection { background: var(--color-teal); color: #fff; }
 
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            line-height: 1.5;
-            min-width: 1440px;
-            /* Ensure no horizontal scrolling on 1440px */
-            overflow-x: hidden;
-        }
+        body { background-color: var(--bg-color); color: var(--text-color); line-height: 1.5; }
 
-        /* --- Layout --- */
+        /* --- Header --- */
         .header {
-            background-color: var(--header-bg);
+            background-color: rgba(255, 255, 255, .92);
+            backdrop-filter: blur(10px);
             border-bottom: 1px solid var(--border-color);
             padding: 1rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+            position: sticky; top: 0; z-index: 100;
         }
-
-        .header h1 {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--color-navy);
-            margin-bottom: 0.25rem;
-        }
-
-        .header p {
-            font-size: 0.875rem;
-            color: var(--text-muted);
-        }
+        .header h1 { font-size: 1.4rem; font-weight: 700; color: var(--color-navy); letter-spacing: -0.01em; }
+        .header p { font-size: 0.85rem; color: var(--text-muted); }
+        .header-actions { display: flex; gap: .5rem; flex-shrink: 0; }
 
         .btn {
-            background-color: var(--color-navy);
-            color: white;
-            border: none;
-            padding: 0.5rem 1rem;
-            border-radius: var(--radius-sm);
-            font-size: 0.875rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: background-color var(--transition-speed);
+            background-color: var(--color-navy); color: white; border: none;
+            padding: 0.55rem 1rem; border-radius: var(--radius-sm);
+            font-size: 0.85rem; font-weight: 500; cursor: pointer;
+            transition: background-color var(--transition-speed), transform .1s;
         }
+        .btn:hover { background-color: var(--color-navy-hover); }
+        .btn:active { transform: translateY(1px); }
+        .btn-ghost { background-color: var(--card-bg); color: var(--text-color); border: 1px solid var(--border-color); }
+        .btn-ghost:hover { background-color: var(--bg-color); }
+        .btn-teal { background: var(--color-teal); }
+        .btn-teal:hover { background: #218377; }
+        .btn-full { width: 100%; padding: 0.75rem; font-size: 0.95rem; }
 
-        .btn:hover {
-            background-color: var(--color-navy-hover);
-        }
-
-        .btn-reset {
-            background-color: var(--card-bg);
-            color: var(--text-color);
-            border: 1px solid var(--border-color);
-        }
-
-        .btn-reset:hover {
-            background-color: var(--bg-color);
-        }
-
-        .main-container {
-            display: flex;
-            padding: 2rem;
-            gap: 2rem;
-            max-width: 1600px;
-            margin: 0 auto;
-        }
-
-        .left-col {
-            width: 30%;
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-        }
-
-        .right-col {
-            width: 70%;
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-        }
+        .main-container { display: flex; padding: 1.75rem 2rem 3rem; gap: 1.75rem; max-width: 1600px; margin: 0 auto; }
+        .left-col { width: 30%; min-width: 320px; display: flex; flex-direction: column; gap: 1.25rem; }
+        .right-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1.25rem; }
 
         /* --- Cards --- */
-        .card {
-            background-color: var(--card-bg);
-            border-radius: var(--radius-md);
-            box-shadow: var(--card-shadow);
-            border-left: 4px solid var(--color-grey);
-            overflow: hidden;
-            transition: transform var(--transition-speed), box-shadow var(--transition-speed);
-        }
-
-        .card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
-        }
-
-        .card-navy {
-            border-left-color: var(--color-navy);
-        }
-
-        .card-teal {
-            border-left-color: var(--color-teal);
-        }
-
-        .card-amber {
-            border-left-color: var(--color-amber);
-        }
-
-        .card-coral {
-            border-left-color: var(--color-coral);
-        }
-
-        .card-header {
-            padding: 1rem 1.25rem;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-            background-color: rgba(0, 0, 0, 0.01);
-        }
-
-        .card-header h2 {
-            font-size: 1rem;
-            font-weight: 600;
-            margin: 0;
-            color: var(--text-color);
-            user-select: none;
-        }
-
-        .card-content {
-            padding: 1.25rem;
-            display: flex;
-            flex-direction: column;
-            gap: 1.25rem;
-        }
+        .card { background-color: var(--card-bg); border-radius: var(--radius-md); box-shadow: var(--card-shadow); border-left: 4px solid var(--color-grey); overflow: hidden; }
+        .card-navy { border-left-color: var(--color-navy); }
+        .card-teal { border-left-color: var(--color-teal); }
+        .card-amber { border-left-color: var(--color-amber); }
+        .card-coral { border-left-color: var(--color-coral); }
+        .card-header { padding: .9rem 1.25rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .card-header h2 { font-size: .95rem; font-weight: 600; user-select: none; }
+        .toggle-icon { color: var(--text-muted); font-size: .7rem; }
+        .card-content { padding: 1.25rem; display: flex; flex-direction: column; gap: 1.1rem; }
 
         /* --- Controls --- */
-        .control-group {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-            transition: all var(--transition-speed) ease;
-            opacity: 1;
-            max-height: 200px;
-            overflow: hidden;
-        }
+        .control-group { display: flex; flex-direction: column; gap: 0.45rem; transition: all var(--transition-speed) ease; opacity: 1; max-height: 200px; overflow: hidden; }
+        .control-group.hidden { opacity: 0; max-height: 0; margin: 0; padding: 0; pointer-events: none; margin-top: -1.1rem; }
+        .control-group.disabled { opacity: 0.45; pointer-events: none; }
+        .control-header { display: flex; justify-content: space-between; align-items: center; }
+        .control-label { font-size: 0.85rem; font-weight: 500; }
+        .control-units { font-size: 0.72rem; color: var(--text-muted); }
+        .input-row { display: flex; align-items: center; gap: 1rem; }
 
-        .control-group.hidden {
-            opacity: 0;
-            max-height: 0;
-            margin: 0;
-            padding: 0;
-            pointer-events: none;
-            border: none;
-        }
+        input[type="range"] { flex-grow: 1; height: 6px; border-radius: 3px; background: var(--border-color); outline: none; appearance: none; -webkit-appearance: none; cursor: pointer; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--color-navy); cursor: pointer; border: 2px solid white; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+        input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--color-navy); border: 2px solid white; }
+        input[type="number"] { width: 84px; padding: 0.3rem 0.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 0.85rem; text-align: right; outline: none; font-family: var(--mono); }
+        input[type="number"]:focus { border-color: var(--color-navy); }
+        select { width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 0.85rem; outline: none; background-color: white; cursor: pointer; }
 
-        .control-group.disabled {
-            opacity: 0.5;
-            pointer-events: none;
-        }
+        .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 3px; gap: 3px; }
+        .seg button { border: none; background: transparent; padding: .45rem .5rem; border-radius: 4px; font-size: .8rem; font-weight: 500; color: var(--text-muted); cursor: pointer; }
+        .seg button.on { background: #fff; color: var(--color-navy); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+        .hint { font-size: .75rem; color: var(--text-muted); line-height: 1.45; }
 
-        .control-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+        /* --- Optimizer --- */
+        .opt-text { font-size: 0.83rem; color: var(--text-muted); }
+        .opt-results { display: none; flex-direction: column; gap: .9rem; }
+        .opt-results.visible { display: flex; }
+        .opt-block { border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: .9rem; display: flex; flex-direction: column; gap: .45rem; background: #fcfcfd; }
+        .opt-block.best { border-color: rgba(42, 157, 143, .5); background: rgba(42, 157, 143, .05); }
+        .opt-tag { font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+        .opt-block.best .opt-tag { color: var(--color-teal); }
+        .opt-row { font-size: 0.88rem; font-weight: 600; display: flex; justify-content: space-between; gap: .5rem; }
+        .opt-row span:last-child { font-family: var(--mono); font-weight: 500; }
+        .opt-formula { font-family: var(--mono); font-size: 0.72rem; color: var(--text-muted); background: rgba(0, 0, 0, 0.03); padding: .4rem .5rem; border-radius: 4px; white-space: pre-wrap; word-wrap: break-word; line-height: 1.55; }
+        .opt-note { font-size: 0.74rem; color: var(--text-muted); }
+        .opt-warn { font-size: .74rem; color: #8a5a00; background: rgba(233, 196, 106, .18); border-radius: 4px; padding: .45rem .55rem; }
+        .btn-sm { padding: .45rem .7rem; font-size: .8rem; }
 
-        .control-label {
-            font-size: 0.875rem;
-            font-weight: 500;
-        }
+        /* --- KPIs --- */
+        .kpi-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: .9rem; }
+        .kpi-card { background-color: var(--card-bg); border-radius: var(--radius-md); box-shadow: var(--card-shadow); padding: .9rem 1rem; display: flex; flex-direction: column; gap: .35rem; }
+        .kpi-label { font-size: 0.68rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+        .kpi-value { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+        .kpi-delta { font-size: .72rem; font-family: var(--mono); color: var(--text-muted); min-height: 1em; }
+        .text-green { color: var(--color-teal) !important; }
+        .text-red { color: var(--color-coral) !important; }
+        .text-amber { color: #c99a1c !important; }
 
-        .control-units {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-        }
+        /* --- Panels --- */
+        .panel { background-color: var(--card-bg); border-radius: var(--radius-md); box-shadow: var(--card-shadow); padding: 1.25rem 1.4rem; }
+        .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
+        .panel-head h2 { font-size: 1.05rem; font-weight: 700; color: var(--color-navy); }
+        .panel-head p { font-size: .82rem; color: var(--text-muted); max-width: 640px; }
+        .badge-new { display: inline-block; font-size: .6rem; font-weight: 700; letter-spacing: .08em; background: var(--color-teal); color: #fff; padding: 2px 6px; border-radius: 3px; vertical-align: middle; margin-left: .4rem; }
 
-        .input-row {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
+        .chart-card { background-color: var(--card-bg); border-radius: var(--radius-md); box-shadow: var(--card-shadow); padding: 1.1rem 1.25rem; height: 380px; position: relative; }
+        .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+        .chart-grid .chart-card { height: 330px; }
 
-        input[type="range"] {
-            flex-grow: 1;
-            accent-color: var(--color-navy);
-            height: 6px;
-            border-radius: 3px;
-            background: var(--border-color);
-            outline: none;
-            appearance: none;
-            cursor: pointer;
-        }
+        /* landscape heatmap */
+        .land-wrap { display: grid; grid-template-columns: 1fr 230px; gap: 1.25rem; align-items: stretch; }
+        .land-canvas-wrap { position: relative; aspect-ratio: 1.55; min-height: 280px; }
+        #landCanvas { width: 100%; height: 100%; display: block; cursor: crosshair; border-radius: 6px; }
+        .land-empty { position: absolute; inset: 0; display: flex; flex-direction: column; gap: .8rem; align-items: center; justify-content: center; background: repeating-linear-gradient(45deg, #fafbfc 0 10px, #f4f6f8 10px 20px); border: 1px dashed var(--border-color); border-radius: 6px; color: var(--text-muted); font-size: .85rem; text-align: center; padding: 1rem; }
+        .land-tip { position: absolute; pointer-events: none; background: rgba(20, 30, 45, .92); color: #fff; font-size: .74rem; font-family: var(--mono); padding: .45rem .6rem; border-radius: 6px; white-space: nowrap; display: none; z-index: 5; line-height: 1.5; }
+        .land-side { display: flex; flex-direction: column; gap: .8rem; font-size: .8rem; }
+        .legend-bar { height: 10px; border-radius: 5px; }
+        .legend-scale { display: flex; justify-content: space-between; font-family: var(--mono); font-size: .68rem; color: var(--text-muted); margin-top: 3px; }
+        .mark-row { display: flex; align-items: center; gap: .5rem; color: var(--text-muted); }
+        .mk { width: 12px; height: 12px; flex-shrink: 0; }
+        .mk.star { background: var(--color-navy); clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); outline: none; filter: drop-shadow(0 0 1px #000); }
+        .mk.dia { background: var(--color-amber); transform: rotate(45deg) scale(.8); border: 1.5px solid #fff; }
+        .mk.cir { border-radius: 50%; border: 2.5px solid #fff; background: transparent; box-shadow: 0 0 0 1px rgba(0,0,0,.4); }
+        .stat-box { border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: .65rem .75rem; }
+        .stat-box b { display: block; font-size: 1.05rem; font-family: var(--mono); font-weight: 500; }
+        .stat-box span { font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); font-weight: 600; }
 
-        input[type="range"]::-webkit-slider-thumb {
-            appearance: none;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: var(--color-navy);
-            cursor: pointer;
-            border: 2px solid white;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-        }
+        /* monte carlo */
+        .mc-wrap { display: grid; grid-template-columns: 1fr 260px; gap: 1.25rem; }
+        .mc-chart { height: 280px; position: relative; }
+        .mc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; align-content: start; }
+        .progress { height: 3px; background: var(--border-color); border-radius: 2px; overflow: hidden; margin-top: .4rem; display: none; }
+        .progress i { display: block; height: 100%; width: 0; background: var(--color-teal); transition: width .1s; }
 
-        input[type="number"] {
-            width: 80px;
-            padding: 0.25rem 0.5rem;
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-sm);
-            font-size: 0.875rem;
-            text-align: right;
-            outline: none;
-            transition: border-color 0.2s;
-        }
+        /* formulas */
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+        .info-col h3 { font-size: .95rem; font-weight: 600; margin-bottom: 1rem; }
+        .formula-block { margin-bottom: .9rem; }
+        .formula-block .f-label { font-size: 0.83rem; font-weight: 500; }
+        .formula-block .f-math { font-family: var(--mono); font-size: 0.8rem; background: rgba(30, 58, 95, 0.05); padding: 0.5rem .6rem; border-radius: var(--radius-sm); margin-top: 0.25rem; color: var(--color-navy); }
+        .assumptions-list { list-style: none; font-size: 0.83rem; color: var(--text-muted); }
+        .assumptions-list li { margin-bottom: 0.5rem; padding-left: 1rem; position: relative; }
+        .assumptions-list li::before { content: ""; position: absolute; left: 0; top: .6em; width: 5px; height: 5px; border-radius: 50%; background: var(--color-navy); }
 
-        input[type="number"]:focus {
-            border-color: var(--color-navy);
-        }
+        footer { text-align: center; font-size: .75rem; color: var(--text-muted); padding: 0 1rem 2rem; }
+        footer a { color: var(--color-navy); }
 
-        select {
-            width: 100%;
-            padding: 0.5rem;
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-sm);
-            font-size: 0.875rem;
-            outline: none;
-            background-color: white;
-            cursor: pointer;
+        @media (max-width: 1200px) {
+            .kpi-row { grid-template-columns: repeat(3, 1fr); }
+            .chart-grid { grid-template-columns: 1fr; }
         }
-
-        /* --- Opt Engine --- */
-        .opt-text {
-            font-size: 0.875rem;
-            color: var(--text-muted);
-            margin-bottom: 1rem;
+        @media (max-width: 980px) {
+            .main-container { flex-direction: column; padding: 1rem; }
+            .left-col { width: 100%; min-width: 0; }
+            .land-wrap, .mc-wrap, .info-grid { grid-template-columns: 1fr; }
+            .header { padding: .8rem 1rem; flex-wrap: wrap; }
         }
-
-        .btn-full {
-            width: 100%;
-            padding: 0.75rem;
-            font-size: 1rem;
-        }
-
-        .opt-results {
-            background-color: var(--bg-color);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-sm);
-            padding: 1rem;
-            display: none;
-            flex-direction: column;
-            gap: 0.5rem;
-            margin-top: 1rem;
-            margin-bottom: 1rem;
-        }
-
-        .opt-results.visible {
-            display: flex;
-        }
-
-        .opt-row {
-            font-size: 0.875rem;
-            font-weight: 500;
-        }
-
-        .opt-formula {
-            font-family: monospace;
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            background: rgba(0, 0, 0, 0.03);
-            padding: 0.25rem;
-            border-radius: 2px;
-            white-space: pre-wrap;
-            word-wrap: break-word;
-        }
-
-        .opt-note {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            font-style: italic;
-        }
-
-        /* --- Right Col: KPIs --- */
-        .kpi-row {
-            display: flex;
-            gap: 1rem;
-            justify-content: space-between;
-        }
-
-        .kpi-card {
-            flex: 1;
-            background-color: var(--card-bg);
-            border-radius: var(--radius-md);
-            box-shadow: var(--card-shadow);
-            padding: 1rem;
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-            border: 1px solid transparent;
-            transition: transform var(--transition-speed);
-        }
-
-        .kpi-card:hover {
-            transform: translateY(-2px);
-        }
-
-        .kpi-label {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .kpi-value {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--text-color);
-        }
-
-        .text-green {
-            color: var(--color-teal) !important;
-        }
-
-        .text-red {
-            color: var(--color-coral) !important;
-        }
-
-        .text-amber {
-            color: var(--color-amber) !important;
-        }
-
-        /* --- Right Col: Charts --- */
-        .chart-card {
-            background-color: var(--card-bg);
-            border-radius: var(--radius-md);
-            box-shadow: var(--card-shadow);
-            padding: 1.25rem;
-            height: 430px;
-            position: relative;
-        }
-
-        .chart-card:hover {
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
-        }
-
-        /* --- Bottom Section --- */
-        .info-panel {
-            background-color: var(--card-bg);
-            border-radius: var(--radius-md);
-            box-shadow: var(--card-shadow);
-            border: 1px solid var(--border-color);
-            padding: 1.5rem;
-        }
-
-        .info-panel-title {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--color-navy);
-            margin-bottom: 1.5rem;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 0.75rem;
-        }
-
-        .info-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 3rem;
-        }
-
-        .info-col h3 {
-            font-size: 1rem;
-            font-weight: 600;
-            margin-bottom: 1rem;
-            color: var(--text-color);
-        }
-
-        .formula-block {
-            margin-bottom: 1rem;
-        }
-
-        .formula-block .f-label {
-            font-size: 0.875rem;
-            font-weight: 500;
-            color: var(--text-color);
-        }
-
-        .formula-block .f-math {
-            font-family: monospace;
-            font-size: 0.875rem;
-            background: rgba(0, 0, 0, 0.03);
-            padding: 0.5rem;
-            border-radius: var(--radius-sm);
-            margin-top: 0.25rem;
-            color: var(--color-navy);
-        }
-
-        .assumptions-list {
-            list-style-position: inside;
-            font-size: 0.875rem;
-            color: var(--text-muted);
-            padding-left: 0;
-            margin: 0;
-        }
-
-        .assumptions-list li {
-            margin-bottom: 0.5rem;
-            padding-left: 1.25rem;
-            text-indent: -1.25rem;
-        }
-
-        .assumptions-list li::before {
-            content: "• ";
-            color: var(--color-navy);
-            font-weight: bold;
+        @media (max-width: 560px) {
+            .kpi-row { grid-template-columns: repeat(2, 1fr); }
+            .header p { display: none; }
         }
     </style>
 </head>
 
 <body>
 
-    <!-- Header -->
     <header class="header">
         <div>
             <h1>Supply Chain: Inventory Control Simulator</h1>
             <p>Configure parameters on the left, see outcomes on the right in real time</p>
         </div>
-        <button class="btn btn-reset" id="btnReset">Reset to Defaults</button>
+        <div class="header-actions">
+            <button class="btn btn-ghost" id="btnReseed" title="Draw a new random demand path (same parameters)">New demand scenario</button>
+            <button class="btn btn-ghost" id="btnReset">Reset to Defaults</button>
+        </div>
     </header>
 
-    <!-- Main Container -->
     <div class="main-container">
 
-        <!-- Left Column (Controls) -->
+        <!-- ============ LEFT: CONTROLS ============ -->
         <div class="left-col">
 
-            <!-- Card 1: Demand Parameters -->
             <div class="card card-navy">
-                <div class="card-header" onclick="toggleCard(this)">
-                    <h2>Demand Parameters</h2>
-                    <span class="toggle-icon">▼</span>
-                </div>
+                <div class="card-header" onclick="toggleCard(this)"><h2>Demand Parameters</h2><span class="toggle-icon">▼</span></div>
                 <div class="card-content">
                     <div class="control-group">
-                        <div class="control-header">
-                            <span class="control-label">Demand Type</span>
-                        </div>
+                        <div class="control-header"><span class="control-label">Demand Type</span></div>
                         <select id="param-demand-type">
                             <option value="deterministic">Deterministic</option>
                             <option value="seasonal" selected>Seasonal</option>
@@ -505,905 +223,808 @@
                             <option value="stochastic">Stochastic</option>
                         </select>
                     </div>
-
                     <div class="control-group">
-                        <div class="control-header">
-                            <span class="control-label">Average Demand Rate</span>
-                            <span class="control-units">units / week</span>
-                        </div>
-                        <div class="input-row">
-                            <input type="range" id="slider-avg-demand" min="10" max="500" step="5" value="100">
-                            <input type="number" id="num-avg-demand" min="10" max="500" step="5" value="100">
-                        </div>
+                        <div class="control-header"><span class="control-label">Average Demand Rate</span><span class="control-units">units / week</span></div>
+                        <div class="input-row"><input type="range" id="slider-avg-demand" min="10" max="500" step="5" value="100"><input type="number" id="num-avg-demand" min="10" max="500" step="5" value="100"></div>
                     </div>
-
                     <div class="control-group" id="grp-variability">
-                        <div class="control-header">
-                            <span class="control-label">Demand Variability (Std Dev)</span>
-                            <span class="control-units">units / week</span>
-                        </div>
-                        <div class="input-row">
-                            <input type="range" id="slider-var" min="0" max="100" step="1" value="15">
-                            <input type="number" id="num-var" min="0" max="100" step="1" value="15">
-                        </div>
+                        <div class="control-header"><span class="control-label">Demand Variability (Std Dev)</span><span class="control-units">units / week</span></div>
+                        <div class="input-row"><input type="range" id="slider-var" min="0" max="100" step="1" value="15"><input type="number" id="num-var" min="0" max="100" step="1" value="15"></div>
                     </div>
-
                     <div class="control-group" id="grp-seasonal-amp">
-                        <div class="control-header">
-                            <span class="control-label">Seasonal Amplitude</span>
-                            <span class="control-units">% of avg</span>
-                        </div>
-                        <div class="input-row">
-                            <input type="range" id="slider-seas-amp" min="0" max="100" step="1" value="40">
-                            <input type="number" id="num-seas-amp" min="0" max="100" step="1" value="40">
-                        </div>
+                        <div class="control-header"><span class="control-label">Seasonal Amplitude</span><span class="control-units">% of avg</span></div>
+                        <div class="input-row"><input type="range" id="slider-seas-amp" min="0" max="100" step="1" value="40"><input type="number" id="num-seas-amp" min="0" max="100" step="1" value="40"></div>
                     </div>
-
                     <div class="control-group" id="grp-seasonal-period">
-                        <div class="control-header">
-                            <span class="control-label">Seasonal Period</span>
-                            <span class="control-units">weeks</span>
-                        </div>
-                        <div class="input-row">
-                            <input type="range" id="slider-seas-period" min="4" max="104" step="1" value="52">
-                            <input type="number" id="num-seas-period" min="4" max="104" step="1" value="52">
-                        </div>
+                        <div class="control-header"><span class="control-label">Seasonal Period</span><span class="control-units">weeks</span></div>
+                        <div class="input-row"><input type="range" id="slider-seas-period" min="4" max="104" step="1" value="52"><input type="number" id="num-seas-period" min="4" max="104" step="1" value="52"></div>
                     </div>
-
                     <div class="control-group hidden" id="grp-trend-growth">
-                        <div class="control-header">
-                            <span class="control-label">Trend Growth Rate</span>
-                            <span class="control-units">% / year</span>
-                        </div>
-                        <div class="input-row">
-                            <input type="range" id="slider-trend" min="-20" max="50" step="0.5" value="0">
-                            <input type="number" id="num-trend" min="-20" max="50" step="0.5" value="0">
-                        </div>
+                        <div class="control-header"><span class="control-label">Trend Growth Rate</span><span class="control-units">% / year</span></div>
+                        <div class="input-row"><input type="range" id="slider-trend" min="-20" max="50" step="0.5" value="0"><input type="number" id="num-trend" min="-20" max="50" step="0.5" value="0"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- Card 2: Inventory Policy -->
             <div class="card card-teal">
-                <div class="card-header" onclick="toggleCard(this)">
-                    <h2>Inventory Policy</h2>
-                    <span class="toggle-icon">▼</span>
-                </div>
+                <div class="card-header" onclick="toggleCard(this)"><h2>Inventory Policy</h2><span class="toggle-icon">▼</span></div>
                 <div class="card-content">
                     <div class="control-group">
-                        <div class="control-header">
-                            <span class="control-label">Order Quantity (Q)</span>
-                            <span class="control-units">units</span>
+                        <div class="control-header"><span class="control-label">Review System</span></div>
+                        <div class="seg" id="policySeg">
+                            <button data-p="sQ" class="on">Continuous (s, Q)</button>
+                            <button data-p="RS">Periodic (R, S)</button>
                         </div>
-                        <div class="input-row">
-                            <input type="range" id="slider-q" min="10" max="2000" step="10" value="200">
-                            <input type="number" id="num-q" min="10" max="2000" step="10" value="200">
-                        </div>
+                        <p class="hint" id="policyHint">Order a fixed quantity Q whenever the inventory position falls to the reorder point s.</p>
                     </div>
-
-                    <div class="control-group">
-                        <div class="control-header">
-                            <span class="control-label">Reorder Point (ROP)</span>
-                            <span class="control-units">units</span>
-                        </div>
-                        <div class="input-row">
-                            <input type="range" id="slider-rop" min="0" max="1000" step="5" value="180">
-                            <input type="number" id="num-rop" min="0" max="1000" step="5" value="180">
-                        </div>
+                    <div class="control-group" id="grp-q">
+                        <div class="control-header"><span class="control-label">Order Quantity (Q)</span><span class="control-units">units</span></div>
+                        <div class="input-row"><input type="range" id="slider-q" min="10" max="2000" step="10" value="200"><input type="number" id="num-q" min="10" max="2000" step="10" value="200"></div>
                     </div>
-
+                    <div class="control-group" id="grp-rop">
+                        <div class="control-header"><span class="control-label">Reorder Point (s = ROP)</span><span class="control-units">units</span></div>
+                        <div class="input-row"><input type="range" id="slider-rop" min="0" max="1000" step="5" value="180"><input type="number" id="num-rop" min="0" max="1000" step="5" value="180"></div>
+                    </div>
+                    <div class="control-group hidden" id="grp-r">
+                        <div class="control-header"><span class="control-label">Review Period (R)</span><span class="control-units">weeks</span></div>
+                        <div class="input-row"><input type="range" id="slider-r" min="1" max="12" step="1" value="2"><input type="number" id="num-r" min="1" max="12" step="1" value="2"></div>
+                    </div>
+                    <div class="control-group hidden" id="grp-s">
+                        <div class="control-header"><span class="control-label">Order-up-to Level (S)</span><span class="control-units">units</span></div>
+                        <div class="input-row"><input type="range" id="slider-s" min="0" max="3000" step="10" value="450"><input type="number" id="num-s" min="0" max="3000" step="10" value="450"></div>
+                    </div>
                     <div class="control-group">
-                        <div class="control-header">
-                            <span class="control-label">Lead Time</span>
-                            <span class="control-units">weeks</span>
-                        </div>
-                        <div class="input-row">
-                            <input type="range" id="slider-lt" min="0" max="12" step="0.5" value="2">
-                            <input type="number" id="num-lt" min="0" max="12" step="0.5" value="2">
-                        </div>
+                        <div class="control-header"><span class="control-label">Lead Time (L)</span><span class="control-units">weeks</span></div>
+                        <div class="input-row"><input type="range" id="slider-lt" min="0" max="12" step="0.5" value="2"><input type="number" id="num-lt" min="0" max="12" step="0.5" value="2"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- Card 3: Cost and Financial Parameters -->
             <div class="card card-amber">
-                <div class="card-header" onclick="toggleCard(this)">
-                    <h2>Cost and Financial Parameters</h2>
-                    <span class="toggle-icon">▼</span>
-                </div>
+                <div class="card-header" onclick="toggleCard(this)"><h2>Cost and Financial Parameters</h2><span class="toggle-icon">▼</span></div>
                 <div class="card-content">
                     <div class="control-group">
-                        <div class="control-header">
-                            <span class="control-label">Ordering Cost (S)</span>
-                            <span class="control-units">$/order</span>
-                        </div>
-                        <div class="input-row">
-                            <input type="range" id="slider-cost-s" min="10" max="1000" step="10" value="150">
-                            <input type="number" id="num-cost-s" min="10" max="1000" step="10" value="150">
-                        </div>
+                        <div class="control-header"><span class="control-label">Ordering Cost (K)</span><span class="control-units">$/order</span></div>
+                        <div class="input-row"><input type="range" id="slider-cost-s" min="10" max="1000" step="10" value="150"><input type="number" id="num-cost-s" min="10" max="1000" step="10" value="150"></div>
                     </div>
-
                     <div class="control-group">
-                        <div class="control-header">
-                            <span class="control-label">Holding Cost (h)</span>
-                            <span class="control-units">$/unit/week</span>
-                        </div>
-                        <div class="input-row">
-                            <input type="range" id="slider-cost-h" min="0.10" max="10.00" step="0.10" value="2.00">
-                            <input type="number" id="num-cost-h" min="0.10" max="10.00" step="0.10" value="2.00">
-                        </div>
+                        <div class="control-header"><span class="control-label">Holding Cost (h)</span><span class="control-units">$/unit/week</span></div>
+                        <div class="input-row"><input type="range" id="slider-cost-h" min="0.10" max="10.00" step="0.10" value="2.00"><input type="number" id="num-cost-h" min="0.10" max="10.00" step="0.10" value="2.00"></div>
                     </div>
-
                     <div class="control-group">
-                        <div class="control-header">
-                            <span class="control-label">Unit Cost (c)</span>
-                            <span class="control-units">$/unit</span>
-                        </div>
-                        <div class="input-row">
-                            <input type="range" id="slider-cost-c" min="1" max="500" step="1" value="10">
-                            <input type="number" id="num-cost-c" min="1" max="500" step="1" value="10">
-                        </div>
+                        <div class="control-header"><span class="control-label">Unit Cost (c)</span><span class="control-units">$/unit</span></div>
+                        <div class="input-row"><input type="range" id="slider-cost-c" min="1" max="500" step="1" value="10"><input type="number" id="num-cost-c" min="1" max="500" step="1" value="10"></div>
                     </div>
-
                     <div class="control-group">
-                        <div class="control-header">
-                            <span class="control-label">Selling Price (p)</span>
-                            <span class="control-units">$/unit</span>
-                        </div>
-                        <div class="input-row">
-                            <input type="range" id="slider-price" min="1" max="1000" step="1" value="25">
-                            <input type="number" id="num-price" min="1" max="1000" step="1" value="25">
-                        </div>
+                        <div class="control-header"><span class="control-label">Selling Price (p)</span><span class="control-units">$/unit</span></div>
+                        <div class="input-row"><input type="range" id="slider-price" min="1" max="1000" step="1" value="25"><input type="number" id="num-price" min="1" max="1000" step="1" value="25"></div>
                     </div>
-
                     <div class="control-group">
-                        <div class="control-header">
-                            <span class="control-label">Stockout Penalty</span>
-                            <span class="control-units">$/unit lost</span>
-                        </div>
-                        <div class="input-row">
-                            <input type="range" id="slider-penalty" min="0" max="50" step="0.50" value="8">
-                            <input type="number" id="num-penalty" min="0" max="50" step="0.50" value="8">
-                        </div>
+                        <div class="control-header"><span class="control-label">Stockout Penalty (π)</span><span class="control-units">$/unit lost</span></div>
+                        <div class="input-row"><input type="range" id="slider-penalty" min="0" max="50" step="0.50" value="8"><input type="number" id="num-penalty" min="0" max="50" step="0.50" value="8"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- Card 4: Optimization Engine -->
             <div class="card card-coral">
-                <div class="card-header" onclick="toggleCard(this)">
-                    <h2>Optimization Engine</h2>
-                    <span class="toggle-icon">▼</span>
-                </div>
+                <div class="card-header" onclick="toggleCard(this)"><h2>Optimization Engine</h2><span class="toggle-icon">▼</span></div>
                 <div class="card-content">
-                    <p class="opt-text">
-                        The optimizer calculates the Economic Order Quantity (EOQ) and the statistically optimal Reorder
-                        Point based on your current cost and demand parameters. Click the button below to run it.
-                    </p>
+                    <p class="opt-text">Two optimizers, side by side. The <b>textbook</b> one uses the closed-form EOQ and safety-stock formulas. The <b>simulation</b> one searches every policy on a grid, runs each against the same demand scenarios, and keeps the one with the highest profit. When demand is seasonal or trending, only the second one sees it.</p>
                     <button class="btn btn-full" id="btnOptimize">Run Optimization</button>
-
                     <div class="opt-results" id="optResultsBox">
-                        <div class="opt-row" id="optQText">Optimal Q* = ? units</div>
-                        <div class="opt-formula" id="optQFormula">Q* = sqrt(...)</div>
-                        <div class="opt-row" id="optROPText">Optimal ROP* = ? units</div>
-                        <div class="opt-formula" id="optROPFormula">ROP* = ...</div>
-                        <div class="opt-row" id="optCostText">Expected Annual Cost = $?</div>
-                        <p class="opt-note">These are the theoretically optimal values given your current parameters.
-                            Click Apply to update the simulation.</p>
-                        <button class="btn btn-full" id="btnApplyOpt">Apply Optimal Values</button>
+                        <div class="opt-block" id="optAnalytic"></div>
+                        <div class="opt-block best" id="optSim"></div>
                     </div>
                 </div>
             </div>
 
         </div>
 
-        <!-- Right Column (Charts & KPIs) -->
+        <!-- ============ RIGHT: OUTPUT ============ -->
         <div class="right-col">
 
-            <!-- KPIs -->
             <div class="kpi-row">
-                <div class="kpi-card">
-                    <span class="kpi-label">Total Profit (2 Years)</span>
-                    <span class="kpi-value" id="kpi-profit">$0.00</span>
+                <div class="kpi-card"><span class="kpi-label">Total Profit (2 Years)</span><span class="kpi-value" id="kpi-profit">$0</span><span class="kpi-delta" id="kpi-profit-d"></span></div>
+                <div class="kpi-card"><span class="kpi-label">Cycle Service Level</span><span class="kpi-value" id="kpi-service-level">0%</span><span class="kpi-delta" id="kpi-sl-d"></span></div>
+                <div class="kpi-card"><span class="kpi-label">Fill Rate</span><span class="kpi-value" id="kpi-fill-rate">0%</span><span class="kpi-delta" id="kpi-fr-d"></span></div>
+                <div class="kpi-card"><span class="kpi-label">Avg Inventory</span><span class="kpi-value" id="kpi-avg-inv">0</span><span class="kpi-delta">units on hand</span></div>
+                <div class="kpi-card"><span class="kpi-label">Orders Placed</span><span class="kpi-value" id="kpi-orders">0</span><span class="kpi-delta" id="kpi-orders-d"></span></div>
+                <div class="kpi-card"><span class="kpi-label">Inventory Turns</span><span class="kpi-value" id="kpi-turns">0</span><span class="kpi-delta">per year</span></div>
+            </div>
+
+            <!-- Policy landscape -->
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>Policy Landscape <span class="badge-new">NEW</span></h2>
+                        <p id="landSub">Every possible policy, simulated. Each cell is one (Q, s) combination; its colour is the 2-year profit. Hover to inspect, click a cell to apply it.</p>
+                    </div>
+                    <button class="btn btn-teal btn-sm" id="btnLand">Map the landscape</button>
                 </div>
-                <div class="kpi-card">
-                    <span class="kpi-label">Service Level</span>
-                    <span class="kpi-value" id="kpi-service-level">0.0%</span>
-                </div>
-                <div class="kpi-card">
-                    <span class="kpi-label">Fill Rate</span>
-                    <span class="kpi-value" id="kpi-fill-rate">0.0%</span>
-                </div>
-                <div class="kpi-card">
-                    <span class="kpi-label">Average Inventory Level</span>
-                    <span class="kpi-value" id="kpi-avg-inv">0 units</span>
-                </div>
-                <div class="kpi-card">
-                    <span class="kpi-label">Number of Orders Placed</span>
-                    <span class="kpi-value" id="kpi-orders">0</span>
+                <div class="land-wrap">
+                    <div class="land-canvas-wrap" id="landWrap">
+                        <canvas id="landCanvas"></canvas>
+                        <div class="land-empty" id="landEmpty"><div>The profit landscape has not been computed for these parameters yet.</div><button class="btn btn-teal btn-sm" onclick="computeLandscape()">Compute it (≈1 s)</button></div>
+                        <div class="land-tip" id="landTip"></div>
+                    </div>
+                    <div class="land-side">
+                        <div>
+                            <div class="legend-bar" id="legendBar"></div>
+                            <div class="legend-scale"><span id="legMin">—</span><span>2-yr profit</span><span id="legMax">—</span></div>
+                        </div>
+                        <div class="mark-row"><span class="mk star"></span>Simulation optimum</div>
+                        <div class="mark-row"><span class="mk dia"></span>Textbook formula</div>
+                        <div class="mark-row"><span class="mk cir"></span>Your current policy</div>
+                        <div class="stat-box"><span>Profit left on the table</span><b id="landGap">—</b></div>
+                        <div class="stat-box"><span>Textbook vs. best</span><b id="landTb">—</b></div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Chart 1 -->
-            <div class="chart-card">
-                <canvas id="chartDemand"></canvas>
+            <div class="chart-card"><canvas id="chartInventory"></canvas></div>
+
+            <div class="chart-grid">
+                <div class="chart-card"><canvas id="chartDemand"></canvas></div>
+                <div class="chart-card"><canvas id="chartProfit"></canvas></div>
             </div>
 
-            <!-- Chart 2 -->
-            <div class="chart-card">
-                <canvas id="chartInventory"></canvas>
+            <div class="chart-card"><canvas id="chartCosts"></canvas></div>
+
+            <!-- Monte Carlo -->
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>Risk: Monte Carlo <span class="badge-new">NEW</span></h2>
+                        <p>One simulation is one possible future. This runs your current policy against 500 different random demand paths and shows the spread of outcomes.</p>
+                    </div>
+                    <button class="btn btn-teal btn-sm" id="btnMC">Run 500 futures</button>
+                </div>
+                <div class="mc-wrap">
+                    <div><div class="mc-chart"><canvas id="chartMC"></canvas></div><div class="progress" id="mcProg"><i></i></div></div>
+                    <div class="mc-stats">
+                        <div class="stat-box"><span>P5 profit</span><b id="mcP5">—</b></div>
+                        <div class="stat-box"><span>Median</span><b id="mcP50">—</b></div>
+                        <div class="stat-box"><span>P95 profit</span><b id="mcP95">—</b></div>
+                        <div class="stat-box"><span>P(loss)</span><b id="mcLoss">—</b></div>
+                        <div class="stat-box"><span>Fill rate P5</span><b id="mcFr5">—</b></div>
+                        <div class="stat-box"><span>Fill rate median</span><b id="mcFr50">—</b></div>
+                    </div>
+                </div>
             </div>
 
-            <!-- Chart 3 -->
-            <div class="chart-card">
-                <canvas id="chartCosts"></canvas>
-            </div>
-
-            <!-- Chart 4 -->
-            <div class="chart-card">
-                <canvas id="chartProfit"></canvas>
-            </div>
-
-            <!-- Formulas and Assumptions Panel -->
-            <div class="info-panel">
-                <h2 class="info-panel-title">Model Formulas and Assumptions</h2>
+            <div class="panel">
+                <div class="panel-head"><div><h2>Model Formulas and Assumptions</h2></div></div>
                 <div class="info-grid">
                     <div class="info-col">
                         <h3>Formulas Used</h3>
-
-                        <div class="formula-block">
-                            <div class="f-label">EOQ Formula (Economic Order Quantity)</div>
-                            <div class="f-math">Q* &nbsp;=&nbsp; &radic;<span style="text-decoration:overline">&nbsp;( 2
-                                    &times; D<sub>annual</sub> &times; S ) / h<sub>annual</sub>&nbsp;</span></div>
-                        </div>
-                        <div class="formula-block">
-                            <div class="f-label">Reorder Point Formula</div>
-                            <div class="f-math">ROP &nbsp;=&nbsp; d&#772; &times; L &nbsp;+&nbsp; z &times;
-                                &sigma;<sub>d</sub> &times; &radic;<span
-                                    style="text-decoration:overline">&nbsp;L&nbsp;</span></div>
-                        </div>
-                        <div class="formula-block">
-                            <div class="f-label">Safety Stock Formula</div>
-                            <div class="f-math">SS &nbsp;=&nbsp; z &times; &sigma;<sub>d</sub> &times; &radic;<span
-                                    style="text-decoration:overline">&nbsp;L&nbsp;</span></div>
-                        </div>
-                        <div class="formula-block">
-                            <div class="f-label">Service Level Formula</div>
-                            <div class="f-math">SL &nbsp;=&nbsp; <span style="font-size: 0.9em">(cycles without
-                                    stockout) &divide; (total cycles)</span></div>
-                        </div>
-                        <div class="formula-block">
-                            <div class="f-label">Fill Rate Formula</div>
-                            <div class="f-math">FR &nbsp;=&nbsp; <span style="font-size: 0.9em">(total demand satisfied)
-                                    &divide; (total demand generated)</span></div>
-                        </div>
-                        <div class="formula-block">
-                            <div class="f-label">Total Cost Reference Formula</div>
-                            <div class="f-math">TC<sub>annual</sub> &nbsp;=&nbsp; (S &times; D<sub>annual</sub> / Q)
-                                &nbsp;+&nbsp; (h<sub>annual</sub> &times; Q / 2) &nbsp;+&nbsp; (&pi; &times; annual lost
-                                units)</div>
-                        </div>
+                        <div class="formula-block"><div class="f-label">Economic Order Quantity</div><div class="f-math">Q* = √( 2 · D · K / h<sub>yr</sub> )</div></div>
+                        <div class="formula-block"><div class="f-label">Optimal stockout probability per cycle (lost sales)</div><div class="f-math">P(SO) = h<sub>yr</sub>·Q / ( h<sub>yr</sub>·Q + (p − c + π)·D )</div></div>
+                        <div class="formula-block"><div class="f-label">Reorder point and safety stock</div><div class="f-math">s = d̄·L + z·σ<sub>d</sub>·√L,&nbsp;&nbsp; z = Φ⁻¹(1 − P(SO))</div></div>
+                        <div class="formula-block"><div class="f-label">Expected units short per cycle</div><div class="f-math">n(z) = σ<sub>d</sub>·√L · G(z),&nbsp;&nbsp; G(z) = φ(z) − z·(1 − Φ(z))</div></div>
+                        <div class="formula-block"><div class="f-label">Periodic review (R, S)</div><div class="f-math">R ≈ Q*/d̄,&nbsp;&nbsp; S = d̄·(R + L) + z·σ<sub>d</sub>·√(R + L)</div></div>
+                        <div class="formula-block"><div class="f-label">Expected annual relevant cost</div><div class="f-math">TC = K·D/Q + h<sub>yr</sub>·(Q/2 + SS) + (p − c + π)·(D/Q)·n(z)</div></div>
+                        <div class="formula-block"><div class="f-label">Service measures (simulated)</div><div class="f-math">CSL = cycles without stockout ÷ cycles<br>Fill rate = units served ÷ units demanded</div></div>
                     </div>
                     <div class="info-col">
                         <h3>Model Assumptions</h3>
                         <ul class="assumptions-list">
-                            <li>Continuous review inventory system: inventory position is evaluated every week</li>
-                            <li>Lead time is constant and deterministic with no variability</li>
-                            <li>No backorders: all unmet demand in a given week is permanently lost</li>
-                            <li>Holding cost is linear and proportional to the number of units held each week</li>
-                            <li>Orders are always of fixed size Q, placed immediately when inventory hits or falls below
-                                ROP</li>
-                            <li>Only one order can be outstanding at a time (no order is placed if one is already in
-                                transit)</li>
-                            <li>Single product, single echelon supply chain with no supply constraints</li>
-                            <li>No minimum order quantities or maximum storage capacity constraints</li>
-                            <li>Demand is statistically independent across weeks</li>
-                            <li>Initial inventory is set to Q + ROP to avoid distorted results in the early weeks of the
-                                simulation</li>
+                            <li>Daily simulation over 104 weeks (728 days); weekly parameters are converted to daily (σ<sub>day</sub> = σ<sub>week</sub>/√7).</li>
+                            <li>Decisions use the <b>inventory position</b> (on hand + on order), so several orders can be in transit at once when Q is small relative to lead-time demand.</li>
+                            <li>Lead time is constant and deterministic. An order placed on day t arrives at the start of day t + L.</li>
+                            <li>No backorders: unmet demand is lost. A lost unit costs its margin (p − c) plus the goodwill penalty π.</li>
+                            <li>Holding cost is charged on end-of-day stock on hand.</li>
+                            <li>Random demand uses a seeded generator: moving a slider keeps the same demand path, so changes are comparable. "New demand scenario" draws a new one.</li>
+                            <li>The simulation optimizer uses common random numbers: every candidate policy faces the same 4 demand paths.</li>
+                            <li>Closed-form formulas assume stationary demand; with seasonality or trend they are a reference, not the optimum.</li>
+                            <li>Initial stock: s + Q for (s, Q) and S for (R, S).</li>
+                            <li>Single product, single echelon, no capacity or minimum-order constraints.</li>
                         </ul>
                     </div>
                 </div>
             </div>
-
         </div>
     </div>
 
+    <footer>Built by <a href="https://enriquevela.com" target="_blank" rel="noopener">Enrique Vela</a> · Inventory theory as taught in Logistics, ICAI</footer>
+
     <script>
-        // Utilities
-        function formatDollar(num) {
-            return '$' + parseFloat(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        }
-        function formatPercent(num) {
-            return parseFloat(num).toFixed(1) + '%';
-        }
-        function boxMullerTransform(mean, stdDev) {
-            const u1 = Math.random();
-            const u2 = Math.random();
-            const z = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
-            return z * stdDev + mean;
-        }
+        'use strict';
+        const DAYS = 728, WEEKS = 104;
 
-        // Color Constants
-        const COLORS = {
-            navy: '#1e3a5f',
-            teal: '#2a9d8f',
-            coral: '#e76f51',
-            amber: '#e9c46a',
-            purple: '#6a4c93',
-            grey: '#adb5bd',
-            coralFill: 'rgba(231, 111, 81, 0.2)',
-            greenFill: 'rgba(42, 157, 143, 0.2)',
-            redFill: 'rgba(231, 111, 81, 0.2)'
-        };
+        /* ---------------- utilities ---------------- */
+        const fmt$ = (n) => (n < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
+        const fmtK = (n) => { const a = Math.abs(n); const s = n < 0 ? '−$' : '$'; return a >= 1e6 ? s + (a / 1e6).toFixed(2) + 'M' : a >= 1e3 ? s + (a / 1e3).toFixed(1) + 'k' : s + Math.round(a); };
+        const fmtPct = (n) => n.toFixed(1) + '%';
+        const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
-        // State / Defaults
+        // Seeded PRNG (mulberry32): same seed -> same demand path, so slider changes are comparable.
+        function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+        function gauss(rng) { let u = 0; while (u === 0) u = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rng()); }
+
+        // Standard normal helpers
+        const phi = (z) => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
+        function Phi(z) { // Abramowitz-Stegun 7.1.26 via erf
+            const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2);
+            const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z / 2);
+            return z >= 0 ? 0.5 * (1 + y) : 0.5 * (1 - y);
+        }
+        function invPhi(p) { // Acklam's rational approximation
+            const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.3577518672690, -30.66479806614716, 2.506628277459239];
+            const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+            const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+            const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+            const pl = 0.02425;
+            if (p < pl) { const q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+            if (p > 1 - pl) { const q = Math.sqrt(-2 * Math.log(1 - p)); return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+            const q = p - 0.5, r = q * q;
+            return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+        }
+        const G = (z) => phi(z) - z * (1 - Phi(z));
+
+        const COLORS = { navy: '#1e3a5f', teal: '#2a9d8f', coral: '#e76f51', amber: '#e9c46a', purple: '#6a4c93', grey: '#adb5bd' };
+
+        /* ---------------- state ---------------- */
         const DEFAULTS = {
-            demandType: 'seasonal',
-            avgDemand: 100,
-            variability: 15,
-            seasonalAmp: 40,
-            seasonalPeriod: 52,
-            trendGrowth: 0,
-            q: 200,
-            rop: 180,
-            lt: 2,
-            costS: 150,
-            costH: 2.00,
-            costC: 10,
-            price: 25,
-            penalty: 8
+            demandType: 'seasonal', avgDemand: 100, variability: 15, seasonalAmp: 40, seasonalPeriod: 52, trendGrowth: 0,
+            policy: 'sQ', q: 200, rop: 180, r: 2, sLevel: 450, lt: 2,
+            costS: 150, costH: 2.00, costC: 10, price: 25, penalty: 8, seed: 20260101
         };
-
+        const SLIDERS = [
+            ['avgDemand', 'avg-demand', false], ['variability', 'var', false], ['seasonalAmp', 'seas-amp', false], ['seasonalPeriod', 'seas-period', false], ['trendGrowth', 'trend', true],
+            ['q', 'q', false], ['rop', 'rop', false], ['r', 'r', false], ['sLevel', 's', false], ['lt', 'lt', true],
+            ['costS', 'cost-s', false], ['costH', 'cost-h', true], ['costC', 'cost-c', false], ['price', 'price', false], ['penalty', 'penalty', true]
+        ];
+        const SLIDER_MAX = {};
         let state = { ...DEFAULTS };
         let charts = {};
         let simData = null;
-        let pendingOpt = null;
+        let landscape = null;   // last computed policy grid
+        let baseline = null;    // metrics before the last "apply", for deltas
 
-        // UI Interactions
-        function toggleCard(headerElement) {
-            const content = headerElement.nextElementSibling;
-            if (content.style.display === 'none') {
-                content.style.display = 'flex';
-                headerElement.querySelector('.toggle-icon').textContent = '▼';
-            } else {
-                content.style.display = 'none';
-                headerElement.querySelector('.toggle-icon').textContent = '▶';
+        /* ---------------- demand ---------------- */
+        function genDemand(p, seed) {
+            const rng = mulberry32(seed);
+            const out = new Float64Array(DAYS);
+            const dAvg = p.avgDemand / 7, dVar = p.variability / Math.sqrt(7), dPeriod = p.seasonalPeriod * 7;
+            for (let t = 0; t < DAYS; t++) {
+                const noise = gauss(rng) * dVar; // always draw so paths stay aligned across demand types
+                let d;
+                if (p.demandType === 'deterministic') d = dAvg;
+                else if (p.demandType === 'seasonal') d = dAvg * (1 + (p.seasonalAmp / 100) * Math.sin(2 * Math.PI * (t + 1) / dPeriod)) + noise;
+                else if (p.demandType === 'trend') d = dAvg * (1 + (p.trendGrowth / 100) * (t + 1) / 364) + noise;
+                else d = dAvg + noise;
+                out[t] = Math.max(0, Math.round(d));
             }
+            return out;
         }
 
-        function createBinding(idSlider, idNum, stateKey, isFloat = false) {
-            const slider = document.getElementById(idSlider);
-            const num = document.getElementById(idNum);
+        /* ---------------- simulation engine ----------------
+           pol = { type:'sQ', q, s } or { type:'RS', r (weeks), S }
+           Decisions use inventory position = on hand + on order. */
+        function simulate(p, pol, demand, record) {
+            const L = Math.round(p.lt * 7);
+            const arriveIn = Math.max(1, L);
+            const hDay = p.costH / 7;
+            let onHand = pol.type === 'sQ' ? pol.s + pol.q : pol.S;
+            const pipeQ = [], pipeDay = [];
+            let head = 0, onOrder = 0;
+            let orders = 0, cycles = 0, cleanCycles = 0, cycleSO = false;
+            let totD = 0, totSat = 0, invSum = 0, profit = 0, cogsTot = 0;
+            const R = pol.type === 'RS' ? Math.max(1, Math.round(pol.r)) * 7 : 0;
 
-            const updateVal = (val) => {
-                let parsed = isFloat ? parseFloat(val) : parseInt(val, 10);
-                if (isNaN(parsed)) return;
+            let rec = null;
+            if (record) rec = {
+                inv: new Float64Array(DAYS), ip: new Float64Array(DAYS),
+                wDemand: new Float64Array(WEEKS), wSat: new Float64Array(WEEKS), wLost: new Float64Array(WEEKS),
+                wRev: new Float64Array(WEEKS), wCogs: new Float64Array(WEEKS), wHold: new Float64Array(WEEKS), wOrd: new Float64Array(WEEKS), wLostC: new Float64Array(WEEKS),
+                wCum: new Float64Array(WEEKS), orderDays: []
+            };
 
-                // Enforce bounds based on slider min/max
-                const min = isFloat ? parseFloat(slider.min) : parseInt(slider.min, 10);
-                const max = isFloat ? parseFloat(slider.max) : parseInt(slider.max, 10);
-                if (parsed < min) parsed = min;
-                if (parsed > max) parsed = max;
+            for (let t = 0; t < DAYS; t++) {
+                // 1. arrivals
+                while (head < pipeDay.length && pipeDay[head] <= t) {
+                    onHand += pipeQ[head]; onOrder -= pipeQ[head]; head++;
+                    if (pol.type === 'sQ') { cycles++; if (!cycleSO) cleanCycles++; cycleSO = false; }
+                }
+                // 2. demand
+                const d = demand[t];
+                let sat = d, lost = 0;
+                if (onHand >= d) onHand -= d; else { sat = onHand; lost = d - onHand; onHand = 0; cycleSO = true; }
+                // 3. review & order
+                let ordCost = 0;
+                const ip = onHand + onOrder;
+                if (pol.type === 'sQ') {
+                    let pos = ip, n = 0;
+                    while (pos <= pol.s && n < 50) { pipeQ.push(pol.q); pipeDay.push(t + arriveIn); onOrder += pol.q; pos += pol.q; n++; }
+                    if (n) { orders += n; ordCost = n * p.costS; if (rec) rec.orderDays.push(t); }
+                } else if (t % R === 0) {
+                    if (t > 0) { cycles++; if (!cycleSO) cleanCycles++; cycleSO = false; }
+                    const qty = pol.S - ip;
+                    if (qty > 0) { pipeQ.push(qty); pipeDay.push(t + arriveIn); onOrder += qty; orders++; ordCost = p.costS; if (rec) rec.orderDays.push(t); }
+                }
+                // 4. money
+                const rev = sat * p.price, cogs = sat * p.costC, hold = onHand * hDay, lostC = lost * p.penalty;
+                const pr = rev - cogs - hold - ordCost - lostC;
+                profit += pr; cogsTot += cogs;
+                totD += d; totSat += sat; invSum += onHand;
+                if (rec) {
+                    const w = (t / 7) | 0;
+                    rec.inv[t] = onHand; rec.ip[t] = onHand + onOrder;
+                    rec.wDemand[w] += d; rec.wSat[w] += sat; rec.wLost[w] += lost;
+                    rec.wRev[w] += rev; rec.wCogs[w] += cogs; rec.wHold[w] += hold; rec.wOrd[w] += ordCost; rec.wLostC[w] += lostC;
+                    rec.wCum[w] = profit;
+                }
+            }
+            if (cycles === 0) { cycles = 1; cleanCycles = cycleSO ? 0 : 1; }
+            const avgInv = invSum / DAYS;
+            return {
+                rec,
+                profit, serviceLevel: 100 * cleanCycles / cycles, fillRate: totD > 0 ? 100 * totSat / totD : 100,
+                avgInventory: avgInv, orders, turns: avgInv > 0 ? (cogsTot / 2) / (avgInv * p.costC) : 0
+            };
+        }
 
-                slider.value = parsed;
-                num.value = parsed;
-                state[stateKey] = parsed;
+        const currentPolicy = (p = state) => p.policy === 'sQ' ? { type: 'sQ', q: p.q, s: p.rop } : { type: 'RS', r: p.r, S: p.sLevel };
+
+        /* ---------------- closed-form (textbook) optimum ---------------- */
+        function analytic(p) {
+            const D = p.avgDemand * 52, hA = p.costH * 52, K = p.costS;
+            const under = Math.max(0.01, p.price - p.costC + p.penalty); // cost of a lost unit
+            const eoq = Math.sqrt(2 * D * K / hA);
+            if (p.policy === 'sQ') {
+                const Q = Math.max(10, Math.round(eoq));
+                const pSO = clamp(hA * Q / (hA * Q + under * D), 0.0005, 0.5);
+                const z = invPhi(1 - pSO);
+                const sigL = p.variability * Math.sqrt(p.lt);
+                const ss = z * sigL;
+                const s = Math.max(0, Math.round(p.avgDemand * p.lt + ss));
+                const lostYr = (D / Q) * sigL * G(z);
+                const tc = K * D / Q + hA * (Q / 2 + Math.max(0, ss)) + under * lostYr;
+                return { type: 'sQ', q: Q, s, z, pSO, ss, tc, eoq, D, hA, K, under };
+            }
+            const Rw = clamp(Math.round(eoq / p.avgDemand), 1, 12);
+            const cr = clamp(under / (under + p.costH * Rw), 0.5, 0.9995);
+            const z = invPhi(cr);
+            const sig = p.variability * Math.sqrt(Rw + p.lt);
+            const ss = z * sig;
+            const S = Math.max(0, Math.round(p.avgDemand * (Rw + p.lt) + ss));
+            const lostYr = (52 / Rw) * sig * G(z);
+            const tc = K * 52 / Rw + hA * (p.avgDemand * Rw / 2 + Math.max(0, ss)) + under * lostYr;
+            return { type: 'RS', r: Rw, S, z, cr, ss, tc, eoq, D, hA, K, under };
+        }
+
+        /* ---------------- simulation optimizer: the policy landscape ---------------- */
+        const CRN_SEEDS = 4;
+        function gridAxes(p, a) {
+            const lead = p.avgDemand * p.lt, sig = p.variability * Math.sqrt(Math.max(p.lt, 0.5));
+            const peak = p.demandType === 'seasonal' ? 1 + p.seasonalAmp / 100 : p.demandType === 'trend' ? 1 + Math.max(0, p.trendGrowth) / 100 * 2 : 1;
+            if (p.policy === 'sQ') {
+                const qMax = clamp(Math.ceil(Math.max(a.eoq * 3.2, p.avgDemand * 4) / 10) * 10, 100, 6000);
+                const sMax = clamp(Math.ceil((lead * peak + 4 * sig + p.avgDemand) * 1.35 / 5) * 5, 60, 6000);
+                return { xs: lin(10, qMax, 34, 10), ys: lin(0, sMax, 30, 5), xName: 'Q', yName: 's' };
+            }
+            const sMax = clamp(Math.ceil((p.avgDemand * (12 + p.lt) * peak + 4 * sig) / 10) * 10, 100, 9000);
+            return { xs: lin(1, 12, 12, 1), ys: lin(0, sMax, 34, 10), xName: 'R', yName: 'S' };
+        }
+        function lin(a, b, n, step) { const out = []; for (let i = 0; i < n; i++) out.push(Math.round((a + (b - a) * i / (n - 1)) / step) * step); return [...new Set(out)]; }
+
+        function computeLandscape() {
+            const btn = document.getElementById('btnLand');
+            btn.disabled = true; btn.textContent = 'Simulating…';
+            setTimeout(() => {
+                const p = { ...state };
+                const a = analytic(p);
+                const { xs, ys, xName, yName } = gridAxes(p, a);
+                const demands = Array.from({ length: CRN_SEEDS }, (_, i) => genDemand(p, p.seed + 7919 * (i + 1)));
+                const val = [], fr = [];
+                let best = { v: -Infinity };
+                for (let j = 0; j < ys.length; j++) {
+                    val.push([]); fr.push([]);
+                    for (let i = 0; i < xs.length; i++) {
+                        const pol = p.policy === 'sQ' ? { type: 'sQ', q: xs[i], s: ys[j] } : { type: 'RS', r: xs[i], S: ys[j] };
+                        let v = 0, f = 0;
+                        for (const dem of demands) { const r = simulate(p, pol, dem, false); v += r.profit; f += r.fillRate; }
+                        v /= CRN_SEEDS; f /= CRN_SEEDS;
+                        val[j].push(v); fr[j].push(f);
+                        if (v > best.v) best = { v, f, i, j, x: xs[i], y: ys[j] };
+                    }
+                }
+                const score = (pol) => demands.reduce((s, dem) => s + simulate(p, pol, dem, false).profit, 0) / CRN_SEEDS;
+                const tbPol = p.policy === 'sQ' ? { type: 'sQ', q: a.q, s: a.s } : { type: 'RS', r: a.r, S: a.S };
+                landscape = { p, key: paramKey(p), xs, ys, xName, yName, val, fr, best, a, tbValue: score(tbPol), score };
+                btn.disabled = false; btn.textContent = 'Recompute';
+                document.getElementById('landEmpty').style.display = 'none';
+                drawLandscape();
+                renderOptimizer();
+            }, 30);
+        }
+        const paramKey = (p) => JSON.stringify([p.demandType, p.avgDemand, p.variability, p.seasonalAmp, p.seasonalPeriod, p.trendGrowth, p.policy, p.lt, p.costS, p.costH, p.costC, p.price, p.penalty, p.seed]);
+
+        // colour ramp: loss (coral) -> low (sand) -> high (teal) -> best (navy)
+        const RAMP = [[231, 111, 81], [246, 231, 205], [233, 196, 106], [42, 157, 143], [30, 58, 95]];
+        function ramp(t) { t = clamp(t, 0, 1) * (RAMP.length - 1); const i = Math.min(RAMP.length - 2, Math.floor(t)), f = t - i; const a = RAMP[i], b = RAMP[i + 1]; return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * f)).join(',')})`; }
+
+        function drawLandscape() {
+            const L = landscape; if (!L) return;
+            const cv = document.getElementById('landCanvas'), wrap = document.getElementById('landWrap');
+            const dpr = window.devicePixelRatio || 1, W = wrap.clientWidth, H = wrap.clientHeight;
+            cv.width = W * dpr; cv.height = H * dpr;
+            const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+            const padL = 52, padB = 34, padT = 8, padR = 8, pw = W - padL - padR, ph = H - padT - padB;
+            const nx = L.xs.length, ny = L.ys.length, cw = pw / nx, ch = ph / ny;
+            let mn = Infinity, mx = -Infinity; L.val.forEach(r => r.forEach(v => { mn = Math.min(mn, v); mx = Math.max(mx, v); }));
+            const lo = Math.max(mn, mx - Math.max(1, Math.abs(mx)) * 1.2); // keep contrast near the top
+            for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+                const v = L.val[j][i];
+                g.fillStyle = v < 0 ? ramp(0) : ramp(0.12 + 0.88 * (v - Math.max(lo, 0)) / Math.max(1, mx - Math.max(lo, 0)));
+                g.fillRect(padL + i * cw, padT + (ny - 1 - j) * ch, Math.ceil(cw) + 0.5, Math.ceil(ch) + 0.5);
+            }
+            // axes
+            g.fillStyle = '#6c757d'; g.font = '11px JetBrains Mono, monospace'; g.textAlign = 'center';
+            const stepX = Math.max(1, Math.round(nx / 8));
+            for (let i = 0; i < nx; i += stepX) g.fillText(L.xs[i], padL + (i + 0.5) * cw, H - padB + 16);
+            g.textAlign = 'right';
+            const stepY = Math.max(1, Math.round(ny / 7));
+            for (let j = 0; j < ny; j += stepY) g.fillText(L.ys[j], padL - 8, padT + (ny - 1 - j + 0.5) * ch + 4);
+            g.font = '600 11px Inter, sans-serif'; g.fillStyle = '#2b3138'; g.textAlign = 'center';
+            g.fillText(L.xName === 'Q' ? 'Order quantity Q (units)' : 'Review period R (weeks)', padL + pw / 2, H - 4);
+            g.save(); g.translate(12, padT + ph / 2); g.rotate(-Math.PI / 2); g.fillText(L.yName === 's' ? 'Reorder point s (units)' : 'Order-up-to S (units)', 0, 0); g.restore();
+
+            const toXY = (x, y) => {
+                const fx = (x - L.xs[0]) / (L.xs[nx - 1] - L.xs[0]), fy = (y - L.ys[0]) / (L.ys[ny - 1] - L.ys[0]);
+                return [padL + cw / 2 + clamp(fx, 0, 1) * (pw - cw), padT + ph - ch / 2 - clamp(fy, 0, 1) * (ph - ch), fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1];
+            };
+            // textbook diamond
+            const tb = L.a.type === 'sQ' ? toXY(L.a.q, L.a.s) : toXY(L.a.r, L.a.S);
+            g.save(); g.translate(tb[0], tb[1]); g.rotate(Math.PI / 4); g.fillStyle = COLORS.amber; g.strokeStyle = '#fff'; g.lineWidth = 2; g.fillRect(-6, -6, 12, 12); g.strokeRect(-6, -6, 12, 12); g.restore();
+            // current circle
+            const cp = currentPolicy();
+            const cur = cp.type === 'sQ' ? toXY(cp.q, cp.s) : toXY(cp.r, cp.S);
+            g.beginPath(); g.arc(cur[0], cur[1], 8, 0, 7); g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 4.5; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.stroke();
+            // best star
+            const b = toXY(L.best.x, L.best.y);
+            star(g, b[0], b[1], 10, 4.5);
+
+            L.geom = { padL, padT, cw, ch, nx, ny };
+            // legend
+            document.getElementById('legendBar').style.background = `linear-gradient(90deg, ${[0, .25, .5, .75, 1].map(ramp).join(',')})`;
+            document.getElementById('legMin').textContent = fmtK(Math.max(lo, mn));
+            document.getElementById('legMax').textContent = fmtK(mx);
+            const curScore = L.score(cp);
+            document.getElementById('landGap').textContent = fmtK(Math.max(0, L.best.v - curScore));
+            document.getElementById('landGap').className = L.best.v - curScore > Math.abs(L.best.v) * 0.02 ? 'text-red' : 'text-green';
+            document.getElementById('landTb').textContent = fmtK(L.tbValue - L.best.v);
+        }
+        function star(g, x, y, R, r) {
+            g.beginPath();
+            for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r : R; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+            g.closePath(); g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 4; g.fill(); g.shadowBlur = 0;
+        }
+        function cellAt(e) {
+            const L = landscape; if (!L || !L.geom) return null;
+            const r = e.target.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, G = L.geom;
+            const i = Math.floor((x - G.padL) / G.cw), j = G.ny - 1 - Math.floor((y - G.padT) / G.ch);
+            if (i < 0 || i >= G.nx || j < 0 || j >= G.ny) return null;
+            return { i, j, x, y };
+        }
+        function initLandscapeEvents() {
+            const cv = document.getElementById('landCanvas'), tip = document.getElementById('landTip');
+            cv.addEventListener('mousemove', (e) => {
+                const c = cellAt(e); if (!c) { tip.style.display = 'none'; return; }
+                const L = landscape;
+                tip.innerHTML = `${L.xName} = ${L.xs[c.i]} · ${L.yName} = ${L.ys[c.j]}<br>profit ${fmt$(L.val[c.j][c.i])}<br>fill rate ${fmtPct(L.fr[c.j][c.i])}`;
+                tip.style.display = 'block';
+                const W = cv.clientWidth;
+                tip.style.left = Math.min(c.x + 14, W - 170) + 'px'; tip.style.top = (c.y + 14) + 'px';
+            });
+            cv.addEventListener('mouseleave', () => tip.style.display = 'none');
+            cv.addEventListener('click', (e) => {
+                const c = cellAt(e); if (!c) return;
+                const L = landscape;
+                applyPolicy(L.p.policy === 'sQ' ? { q: L.xs[c.i], rop: L.ys[c.j] } : { r: L.xs[c.i], sLevel: L.ys[c.j] });
+            });
+            window.addEventListener('resize', () => landscape && drawLandscape());
+        }
+
+        /* ---------------- optimizer panel ---------------- */
+        function runOptimization() {
+            document.getElementById('optResultsBox').classList.add('visible');
+            renderOptimizer();
+            computeLandscape();
+        }
+        function renderOptimizer() {
+            const a = analytic(state);
+            const nonStationary = state.demandType === 'seasonal' && state.seasonalAmp > 0 || state.demandType === 'trend' && state.trendGrowth !== 0;
+            const el = document.getElementById('optAnalytic');
+            if (a.type === 'sQ') {
+                el.innerHTML = `<div class="opt-tag">Textbook formula</div>
+                <div class="opt-row"><span>Q* (EOQ)</span><span>${a.q} units</span></div>
+                <div class="opt-formula">√(2 × ${a.D.toFixed(0)} × ${a.K} / ${a.hA.toFixed(1)}) = ${a.eoq.toFixed(1)}</div>
+                <div class="opt-row"><span>s* (reorder point)</span><span>${a.s} units</span></div>
+                <div class="opt-formula">P(SO) = ${(a.pSO * 100).toFixed(2)}% → z = ${a.z.toFixed(2)}\n${state.avgDemand} × ${state.lt} + ${a.z.toFixed(2)} × ${state.variability} × √${state.lt} = ${a.s}</div>
+                <div class="opt-row"><span>Expected annual relevant cost</span><span>${fmt$(a.tc)}</span></div>
+                ${nonStationary ? '<div class="opt-warn">Demand is not stationary here, so these formulas use the average and miss the peaks. Trust the simulation result below.</div>' : ''}
+                <button class="btn btn-ghost btn-sm" onclick="applyPolicy({q:${a.q},rop:${a.s}})">Apply textbook values</button>`;
+            } else {
+                el.innerHTML = `<div class="opt-tag">Textbook formula</div>
+                <div class="opt-row"><span>R* (review period)</span><span>${a.r} weeks</span></div>
+                <div class="opt-formula">EOQ / d̄ = ${a.eoq.toFixed(1)} / ${state.avgDemand} ≈ ${a.r}</div>
+                <div class="opt-row"><span>S* (order-up-to)</span><span>${a.S} units</span></div>
+                <div class="opt-formula">CR = ${(a.cr * 100).toFixed(1)}% → z = ${a.z.toFixed(2)}\n${state.avgDemand} × (${a.r} + ${state.lt}) + ${a.z.toFixed(2)} × ${state.variability} × √${a.r + state.lt} = ${a.S}</div>
+                <div class="opt-row"><span>Expected annual relevant cost</span><span>${fmt$(a.tc)}</span></div>
+                ${nonStationary ? '<div class="opt-warn">Demand is not stationary here, so these formulas use the average and miss the peaks. Trust the simulation result below.</div>' : ''}
+                <button class="btn btn-ghost btn-sm" onclick="applyPolicy({r:${a.r},sLevel:${a.S}})">Apply textbook values</button>`;
+            }
+            const sim = document.getElementById('optSim');
+            const L = landscape && landscape.key === paramKey(state) ? landscape : null;
+            if (!L) { sim.innerHTML = '<div class="opt-tag">Simulation optimum</div><div class="opt-note">Searching the policy grid…</div>'; return; }
+            const b = L.best;
+            sim.innerHTML = `<div class="opt-tag">Simulation optimum · ${L.xs.length * L.ys.length} policies × ${CRN_SEEDS} demand paths</div>
+                <div class="opt-row"><span>${L.xName}*</span><span>${b.x}${L.xName === 'R' ? ' weeks' : ' units'}</span></div>
+                <div class="opt-row"><span>${L.yName}*</span><span>${b.y} units</span></div>
+                <div class="opt-row"><span>Expected 2-year profit</span><span>${fmt$(b.v)}</span></div>
+                <div class="opt-row"><span>Expected fill rate</span><span>${fmtPct(b.f)}</span></div>
+                <div class="opt-note">Beats the textbook policy by ${fmt$(b.v - L.tbValue)} over two years on the same demand paths.</div>
+                <button class="btn btn-teal btn-sm" onclick="applyPolicy(${L.p.policy === 'sQ' ? `{q:${b.x},rop:${b.y}}` : `{r:${b.x},sLevel:${b.y}}`})">Apply optimal values</button>`;
+        }
+
+        /* ---------------- apply / bindings ---------------- */
+        function setControl(key, val) {
+            const row = SLIDERS.find(s => s[0] === key); if (!row) return;
+            const sl = document.getElementById('slider-' + row[1]), nm = document.getElementById('num-' + row[1]);
+            if (val > parseFloat(sl.max)) { sl.max = val; nm.max = val; }
+            sl.value = val; nm.value = val; state[key] = val;
+        }
+        function applyPolicy(vals) {
+            baseline = simData ? { ...simData.metrics } : null;
+            Object.entries(vals).forEach(([k, v]) => setControl(k, v));
+            runSimulationAndRender(true);
+        }
+
+        function toggleCard(header) {
+            const content = header.nextElementSibling, open = content.style.display !== 'none';
+            content.style.display = open ? 'none' : 'flex';
+            header.querySelector('.toggle-icon').textContent = open ? '▶' : '▼';
+        }
+
+        function createBinding(key, idBase, isFloat) {
+            const slider = document.getElementById('slider-' + idBase), num = document.getElementById('num-' + idBase);
+            SLIDER_MAX[idBase] = slider.max;
+            const update = (raw) => {
+                let v = isFloat ? parseFloat(raw) : parseInt(raw, 10);
+                if (!Number.isFinite(v)) { num.value = state[key]; return; }
+                v = clamp(v, parseFloat(slider.min), parseFloat(slider.max));
+                slider.value = v; num.value = v; state[key] = v;
+                baseline = null;
                 runSimulationAndRender();
             };
+            slider.addEventListener('input', (e) => update(e.target.value));
+            num.addEventListener('change', (e) => update(e.target.value));
+            num.addEventListener('keyup', (e) => { if (e.key === 'Enter') update(e.target.value); });
+        }
 
-            const onInput = (e) => {
-                updateVal(e.target.value);
-            };
-
-            slider.addEventListener('input', onInput);
-            num.addEventListener('blur', onInput);
-            num.addEventListener('keyup', (e) => {
-                if (e.key === 'Enter') onInput(e);
-            });
+        function setPolicy(pol) {
+            state.policy = pol;
+            document.querySelectorAll('#policySeg button').forEach(b => b.classList.toggle('on', b.dataset.p === pol));
+            ['grp-q', 'grp-rop'].forEach(id => document.getElementById(id).classList.toggle('hidden', pol !== 'sQ'));
+            ['grp-r', 'grp-s'].forEach(id => document.getElementById(id).classList.toggle('hidden', pol !== 'RS'));
+            document.getElementById('policyHint').textContent = pol === 'sQ'
+                ? 'Order a fixed quantity Q whenever the inventory position falls to the reorder point s.'
+                : 'Every R weeks, order enough to bring the inventory position back up to S.';
+            document.getElementById('landSub').textContent = pol === 'sQ'
+                ? 'Every possible policy, simulated. Each cell is one (Q, s) combination; its colour is the 2-year profit. Hover to inspect, click a cell to apply it.'
+                : 'Every possible policy, simulated. Each cell is one (R, S) combination; its colour is the 2-year profit. Hover to inspect, click a cell to apply it.';
         }
 
         function initBindings() {
-            createBinding('slider-avg-demand', 'num-avg-demand', 'avgDemand');
-            createBinding('slider-var', 'num-var', 'variability');
-            createBinding('slider-seas-amp', 'num-seas-amp', 'seasonalAmp');
-            createBinding('slider-seas-period', 'num-seas-period', 'seasonalPeriod');
-            createBinding('slider-trend', 'num-trend', 'trendGrowth', true);
-
-            createBinding('slider-q', 'num-q', 'q');
-            createBinding('slider-rop', 'num-rop', 'rop');
-            createBinding('slider-lt', 'num-lt', 'lt', true);
-
-            createBinding('slider-cost-s', 'num-cost-s', 'costS');
-            createBinding('slider-cost-h', 'num-cost-h', 'costH', true);
-            createBinding('slider-cost-c', 'num-cost-c', 'costC');
-            createBinding('slider-price', 'num-price', 'price');
-            createBinding('slider-penalty', 'num-penalty', 'penalty', true);
-
-            const dt = document.getElementById('param-demand-type');
-            dt.addEventListener('change', (e) => {
-                state.demandType = e.target.value;
-                updateDemandTypeVisibility();
-                runSimulationAndRender();
-            });
-
+            SLIDERS.forEach(([k, id, f]) => createBinding(k, id, f));
+            document.getElementById('param-demand-type').addEventListener('change', (e) => { state.demandType = e.target.value; updateDemandTypeVisibility(); baseline = null; runSimulationAndRender(); });
+            document.querySelectorAll('#policySeg button').forEach(b => b.addEventListener('click', () => { setPolicy(b.dataset.p); baseline = null; runSimulationAndRender(); }));
             document.getElementById('btnReset').addEventListener('click', () => {
                 state = { ...DEFAULTS };
-
                 document.getElementById('param-demand-type').value = state.demandType;
-
-                const uiKeys = [
-                    ['avgDemand', 'avg-demand', false],
-                    ['variability', 'var', false],
-                    ['seasonalAmp', 'seas-amp', false],
-                    ['seasonalPeriod', 'seas-period', false],
-                    ['trendGrowth', 'trend', true],
-                    ['q', 'q', false],
-                    ['rop', 'rop', false],
-                    ['lt', 'lt', true],
-                    ['costS', 'cost-s', false],
-                    ['costH', 'cost-h', true],
-                    ['costC', 'cost-c', false],
-                    ['price', 'price', false],
-                    ['penalty', 'penalty', true]
-                ];
-
-                uiKeys.forEach(([sKey, idBase]) => {
-                    document.getElementById(`slider-${idBase}`).value = state[sKey];
-                    document.getElementById(`num-${idBase}`).value = state[sKey];
+                SLIDERS.forEach(([k, id]) => {
+                    const sl = document.getElementById('slider-' + id), nm = document.getElementById('num-' + id);
+                    sl.max = SLIDER_MAX[id]; nm.max = SLIDER_MAX[id]; sl.value = state[k]; nm.value = state[k];
                 });
-
-                updateDemandTypeVisibility();
+                setPolicy(state.policy); updateDemandTypeVisibility();
                 document.getElementById('optResultsBox').classList.remove('visible');
-                runSimulationAndRender();
+                baseline = null; runSimulationAndRender();
             });
-
+            document.getElementById('btnReseed').addEventListener('click', () => { state.seed = (Math.random() * 2 ** 31) | 0; baseline = null; runSimulationAndRender(); });
             document.getElementById('btnOptimize').addEventListener('click', runOptimization);
-            document.getElementById('btnApplyOpt').addEventListener('click', applyOptimization);
+            document.getElementById('btnLand').addEventListener('click', computeLandscape);
+            document.getElementById('btnMC').addEventListener('click', runMonteCarlo);
         }
 
         function updateDemandTypeVisibility() {
             const dt = state.demandType;
-            const vars = document.getElementById('grp-variability');
-            const seasAmp = document.getElementById('grp-seasonal-amp');
-            const seasPeriod = document.getElementById('grp-seasonal-period');
-            const trend = document.getElementById('grp-trend-growth');
-
-            // Default hidden
-            seasAmp.classList.add('hidden');
-            seasPeriod.classList.add('hidden');
-            trend.classList.add('hidden');
-            vars.classList.remove('disabled');
-
-            if (dt === 'deterministic') {
-                vars.classList.add('disabled');
-            } else if (dt === 'seasonal') {
-                seasAmp.classList.remove('hidden');
-                seasPeriod.classList.remove('hidden');
-            } else if (dt === 'trend') {
-                trend.classList.remove('hidden');
-            }
+            document.getElementById('grp-seasonal-amp').classList.toggle('hidden', dt !== 'seasonal');
+            document.getElementById('grp-seasonal-period').classList.toggle('hidden', dt !== 'seasonal');
+            document.getElementById('grp-trend-growth').classList.toggle('hidden', dt !== 'trend');
+            document.getElementById('grp-variability').classList.toggle('disabled', dt === 'deterministic');
         }
 
-        // Setup Charts
+        /* ---------------- charts ---------------- */
         function initCharts() {
             Chart.defaults.font.family = 'Inter';
-            const commonOptions = {
-                responsive: true,
-                maintainAspectRatio: false,
-                animation: { duration: 300 },
-                elements: {
-                    point: {
-                        radius: 0,
-                        hitRadius: 10,
-                        hoverRadius: 4
-                    }
-                },
-                plugins: {
-                    legend: { position: 'top' },
-                    tooltip: { mode: 'index', intersect: false }
-                }
-            };
+            Chart.defaults.color = '#6c757d';
+            Chart.defaults.borderColor = '#eef0f3';
+            const weekLabels = Array.from({ length: WEEKS }, (_, i) => i + 1);
+            const dayLabels = Array.from({ length: DAYS }, (_, i) => i);
+            const base = (title, yTitle, extra = {}) => ({
+                responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
+                interaction: { mode: 'index', intersect: false },
+                elements: { point: { radius: 0, hitRadius: 8, hoverRadius: 3 } },
+                plugins: { legend: { position: 'top', align: 'end', labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true } }, title: { display: true, text: title, align: 'start', color: '#2b3138', font: { size: 13, weight: '600' } }, ...extra.plugins },
+                scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 9 }, title: { display: true, text: 'Week' } }, y: { title: { display: true, text: yTitle }, ...extra.y } }
+            });
+            const money = { tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + fmt$(c.parsed.y) } } };
 
-            const ctxDemand = document.getElementById('chartDemand').getContext('2d');
-            charts.demand = new Chart(ctxDemand, {
+            charts.inventory = new Chart(document.getElementById('chartInventory'), {
                 type: 'line',
                 data: {
-                    labels: Array.from({ length: 728 }, (_, i) => i + 1),
-                    datasets: [
-                        { label: 'Total Demand', borderColor: COLORS.navy, borderWidth: 2, tension: 0.1, fill: false },
-                        { label: 'Demand Satisfied', borderColor: COLORS.teal, borderWidth: 2, tension: 0.1, fill: false },
-                        { label: 'Lost Sales', borderColor: COLORS.coral, backgroundColor: COLORS.coralFill, borderWidth: 2, tension: 0.1, fill: true }
+                    labels: dayLabels, datasets: [
+                        { label: 'On hand', borderColor: COLORS.navy, backgroundColor: 'rgba(30,58,95,.07)', borderWidth: 1.6, tension: 0, fill: 'origin', order: 1 },
+                        { label: 'Inventory position', borderColor: 'rgba(106,76,147,.55)', borderWidth: 1.2, tension: 0, fill: false, order: 2 },
+                        { label: 'Average on hand', borderColor: COLORS.amber, borderDash: [5, 5], borderWidth: 1.5, fill: false },
+                        { label: 'Safety stock', borderColor: COLORS.grey, borderDash: [5, 5], borderWidth: 1.5, fill: false },
+                        { label: 'Reorder point s', borderColor: COLORS.coral, borderDash: [5, 5], borderWidth: 1.5, fill: false }
                     ]
                 },
-                options: {
-                    ...commonOptions,
-                    scales: {
-                        x: { title: { display: true, text: 'Day (Marker at Day 364)' } },
-                        y: { title: { display: true, text: 'Units per Day' }, min: 0 }
-                    },
-                    plugins: {
-                        ...commonOptions.plugins,
-                        title: { display: true, text: 'Demand and Fulfillment (Weekly, Units)' },
-                        annotation: { /* We don't have chartjs-plugin-annotation, will use line options */ }
-                    }
-                }
+                options: (() => { const o = base('Inventory Level Over Time (daily)', 'Units', { y: { min: 0 } }); o.scales.x.ticks = { autoSkip: false, maxRotation: 0, callback: (v) => (v % 56 === 0 ? 'W' + (v / 7 + 1) : null) }; return o; })()
             });
 
-            const ctxInventory = document.getElementById('chartInventory').getContext('2d');
-            charts.inventory = new Chart(ctxInventory, {
+            charts.demand = new Chart(document.getElementById('chartDemand'), {
                 type: 'line',
                 data: {
-                    labels: Array.from({ length: 728 }, (_, i) => i + 1),
-                    datasets: [
-                        { label: 'On-Hand Inventory', borderColor: COLORS.navy, borderWidth: 2, tension: 0, fill: false, z: 10 },
-                        { label: 'Avg Inventory', borderColor: COLORS.amber, borderDash: [5, 5], borderWidth: 1.5, pointRadius: 0, fill: false },
-                        { label: 'Safety Stock', borderColor: COLORS.grey, borderDash: [5, 5], borderWidth: 1.5, pointRadius: 0, fill: false },
-                        { label: 'ROP', borderColor: COLORS.coral, borderDash: [5, 5], borderWidth: 1.5, pointRadius: 0, fill: false }
+                    labels: weekLabels, datasets: [
+                        { label: 'Demand', borderColor: COLORS.navy, borderWidth: 1.8, tension: 0.25, fill: false },
+                        { label: 'Served', borderColor: COLORS.teal, borderWidth: 1.8, tension: 0.25, fill: false },
+                        { label: 'Lost', borderColor: COLORS.coral, backgroundColor: 'rgba(231,111,81,.22)', borderWidth: 1.5, tension: 0.25, fill: 'origin' }
                     ]
                 },
-                options: {
-                    ...commonOptions,
-                    scales: {
-                        x: { title: { display: true, text: 'Day' } },
-                        y: { title: { display: true, text: 'Units' }, min: 0 }
-                    },
-                    plugins: {
-                        ...commonOptions.plugins,
-                        title: { display: true, text: 'Inventory Level Over Time (Units)' }
-                    }
-                }
+                options: base('Demand and Fulfilment (units / week)', 'Units', { y: { min: 0 } })
             });
 
-            const ctxCosts = document.getElementById('chartCosts').getContext('2d');
-            charts.costs = new Chart(ctxCosts, {
+            charts.profit = new Chart(document.getElementById('chartProfit'), {
                 type: 'line',
-                data: {
-                    labels: Array.from({ length: 728 }, (_, i) => i + 1),
-                    datasets: [
-                        { label: 'Revenue', borderColor: COLORS.teal, borderWidth: 2, tension: 0.1, fill: false },
-                        { label: 'COGS', borderColor: COLORS.navy, borderWidth: 2, tension: 0.1, fill: false },
-                        { label: 'Holding Cost', borderColor: COLORS.amber, borderWidth: 2, tension: 0.1, fill: false },
-                        { label: 'Ordering Cost', borderColor: COLORS.purple, borderWidth: 2, tension: 0.1, fill: false },
-                        { label: 'Lost Sales Cost', borderColor: COLORS.coral, borderWidth: 2, tension: 0.1, fill: false }
-                    ]
-                },
-                options: {
-                    ...commonOptions,
-                    scales: {
-                        x: { title: { display: true, text: 'Day' } },
-                        y: { title: { display: true, text: '$ per Day' } }
-                    },
-                    plugins: {
-                        ...commonOptions.plugins,
-                        title: { display: true, text: 'Weekly Revenue and Costs ($)' },
-                        tooltip: {
-                            callbacks: {
-                                label: function (context) {
-                                    return context.dataset.label + ': ' + formatDollar(context.parsed.y);
-                                }
-                            }
-                        }
-                    }
-                }
+                data: { labels: weekLabels, datasets: [{ label: 'Cumulative profit', borderColor: COLORS.navy, borderWidth: 2.2, tension: 0.15, fill: { target: 'origin', above: 'rgba(42,157,143,.16)', below: 'rgba(231,111,81,.2)' } }] },
+                options: base('Cumulative Profit ($)', '$', { plugins: money })
             });
 
-            const ctxProfit = document.getElementById('chartProfit').getContext('2d');
-            charts.profit = new Chart(ctxProfit, {
-                type: 'line',
+            charts.costs = new Chart(document.getElementById('chartCosts'), {
+                type: 'bar',
                 data: {
-                    labels: Array.from({ length: 728 }, (_, i) => i + 1),
-                    datasets: [
-                        {
-                            label: 'Cumulative Profit',
-                            borderColor: COLORS.navy,
-                            borderWidth: 2.5,
-                            tension: 0.1,
-                            fill: {
-                                target: 'origin',
-                                above: COLORS.greenFill,
-                                below: COLORS.redFill
-                            }
-                        }
+                    labels: weekLabels, datasets: [
+                        { label: 'Gross margin', type: 'line', borderColor: COLORS.teal, borderWidth: 2, tension: 0.25, fill: false, order: 0 },
+                        { label: 'Holding', backgroundColor: COLORS.amber, stack: 'c', order: 1 },
+                        { label: 'Ordering', backgroundColor: COLORS.purple, stack: 'c', order: 1 },
+                        { label: 'Stockout penalty', backgroundColor: COLORS.coral, stack: 'c', order: 1 }
                     ]
                 },
+                options: (() => { const o = base('Weekly Margin vs. Inventory Costs ($)', '$ per week', { plugins: money }); o.scales.x.stacked = true; o.scales.y.stacked = true; return o; })()
+            });
+
+            charts.mc = new Chart(document.getElementById('chartMC'), {
+                type: 'bar',
+                data: { labels: [], datasets: [{ label: 'Futures', data: [], backgroundColor: [], borderRadius: 2, barPercentage: 1, categoryPercentage: 0.96 }] },
                 options: {
-                    ...commonOptions,
-                    scales: {
-                        x: { title: { display: true, text: 'Day' } },
-                        y: { title: { display: true, text: 'Cumulative Profit ($)' } }
-                    },
-                    plugins: {
-                        ...commonOptions.plugins,
-                        title: { display: true, text: 'Cumulative Profit Over Time ($)' },
-                        tooltip: {
-                            callbacks: {
-                                label: function (context) {
-                                    return context.dataset.label + ': ' + formatDollar(context.parsed.y);
-                                }
-                            }
-                        }
-                    }
+                    responsive: true, maintainAspectRatio: false, animation: { duration: 400 },
+                    plugins: { legend: { display: false }, title: { display: true, text: 'Distribution of 2-year profit across 500 demand paths', align: 'start', color: '#2b3138', font: { size: 13, weight: '600' } }, tooltip: { callbacks: { title: (c) => c[0].label, label: (c) => c.parsed.y + ' futures' } } },
+                    scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } }, y: { title: { display: true, text: 'Count' } } }
                 }
             });
-        }
-
-        // Simulation Engine
-        function runSimulation() {
-            let inventory = state.q + state.rop;
-            let pendingOrders = [];
-            let totalOrdersPlaced = 0;
-            let cyclesWithoutStockout = 0;
-            let totalCycles = 0; // Each "cycle" usually ends when we place an order or evaluate over time. Let's define cycles as order placing intervals. Actually, prompt: "number of replenishment cycles with no stockout divided by total cycles". We will define a cycle starting from an order arrival to the next order arrival. Wait, standard definition is easiest: increment cycle when order arrives. Let's track if stockout happened currently.
-
-            // To track cycles properly: A cycle begins when an order is placed (or simulation starts), ends when the next order arrives. We will track if stockout happens during that time.
-            let currentCycleHadStockout = false;
-            let totalReplenishmentCycles = 0; // Number of orders arrived
-            let noStockoutCycles = 0; // Number of arrived orders where no stockout occurred since last arrival
-
-            let data = {
-                demand: [], demandSatisfied: [], lostSales: [],
-                inventory: [],
-                revenue: [], cogs: [], holding: [], ordering: [], lostSalesCost: [],
-                profitWeekly: [], cumulativeProfit: [],
-                avgInventoryLine: [], safetyStockLine: [], ropLine: []
-            };
-
-            let cumProfit = 0;
-            let totDemand = 0;
-            let totSatisfied = 0;
-            let totalInvSum = 0;
-
-            const Z = 1.65;
-            const ss = Math.round(Z * state.variability * Math.sqrt(state.lt));
-
-            // Run day by day
-            const numDays = 728; // 104 weeks * 7 = 728 days
-            const dAvg = state.avgDemand / 7;
-            const dVar = state.variability / Math.sqrt(7);
-            const dLt = state.lt * 7;
-            const dH = state.costH / 7;
-            const dPeriod = state.seasonalPeriod * 7;
-
-            for (let t = 1; t <= numDays; t++) {
-                // 1. Order Arrivals
-                let orderArrivedThisDay = false;
-                pendingOrders = pendingOrders.filter(o => {
-                    if (o.arrivalDay <= t) {
-                        inventory += o.quantity;
-                        orderArrivedThisDay = true;
-
-                        // Close previous cycle
-                        totalReplenishmentCycles++;
-                        if (!currentCycleHadStockout) {
-                            noStockoutCycles++;
-                        }
-                        currentCycleHadStockout = false; // Reset for new cycle
-
-                        return false;
-                    }
-                    return true;
-                });
-
-                // 2. Generate Demand
-                let d = 0;
-                if (state.demandType === 'deterministic') {
-                    d = dAvg;
-                } else if (state.demandType === 'seasonal') {
-                    const noise = dVar > 0 ? boxMullerTransform(0, dVar) : 0;
-                    d = dAvg * (1 + (state.seasonalAmp / 100) * Math.sin(2 * Math.PI * t / dPeriod)) + noise;
-                } else if (state.demandType === 'trend') {
-                    const noise = dVar > 0 ? boxMullerTransform(0, dVar) : 0;
-                    const wGrowth = (state.trendGrowth / 100) / 364; // annual % to daily rate
-                    d = dAvg * (1 + wGrowth * t) + noise;
-                } else if (state.demandType === 'stochastic') {
-                    d = boxMullerTransform(dAvg, dVar);
-                }
-                d = Math.max(0, Math.round(d));
-
-                // 3. Satisfy Demand
-                let satisfied = 0;
-                let lost = 0;
-                if (inventory >= d) {
-                    satisfied = d;
-                    inventory -= d;
-                } else {
-                    satisfied = inventory;
-                    lost = d - inventory;
-                    inventory = 0;
-                    currentCycleHadStockout = true;
-                }
-
-                // 4. Reorder Condition
-                let orderPlaced = false;
-                if (inventory <= state.rop && pendingOrders.length === 0) {
-                    pendingOrders.push({
-                        quantity: state.q,
-                        arrivalDay: t + dLt
-                    });
-                    totalOrdersPlaced++;
-                    orderPlaced = true;
-                }
-
-                // Financials
-                const rev = satisfied * state.price;
-                const cogs = satisfied * state.costC;
-                const hh = inventory * dH;
-                const ord = orderPlaced ? state.costS : 0;
-                const lsCost = lost * state.penalty;
-                const profitDiff = rev - cogs - hh - ord - lsCost;
-                cumProfit += profitDiff;
-
-                // Track
-                data.demand.push(d);
-                data.demandSatisfied.push(satisfied);
-                data.lostSales.push(lost);
-                data.inventory.push(inventory);
-
-                data.revenue.push(rev);
-                data.cogs.push(cogs);
-                data.holding.push(hh);
-                data.ordering.push(ord);
-                data.lostSalesCost.push(lsCost);
-                data.profitWeekly.push(profitDiff);
-                data.cumulativeProfit.push(cumProfit);
-
-                totDemand += d;
-                totSatisfied += satisfied;
-                totalInvSum += inventory;
-            }
-
-            // A final check if a cycle was ongoing to capture partial cycle (if prompt wants strict cycles, let's include an initial ongoing cycle)
-            totalReplenishmentCycles++; // the final open cycle at end of simulation
-            if (!currentCycleHadStockout) {
-                noStockoutCycles++;
-            }
-
-            const avgInv = totalInvSum / numDays;
-            const sl = totalReplenishmentCycles > 0 ? (noStockoutCycles / totalReplenishmentCycles) * 100 : 0;
-            const fr = totDemand > 0 ? (totSatisfied / totDemand) * 100 : 0;
-
-            // Fill reference lines
-            for (let t = 0; t < numDays; t++) {
-                data.avgInventoryLine.push(avgInv);
-                data.safetyStockLine.push(ss);
-                data.ropLine.push(state.rop);
-            }
-
-            simData = {
-                data,
-                metrics: {
-                    totalProfit: cumProfit,
-                    serviceLevel: sl,
-                    fillRate: fr,
-                    avgInventory: Math.round(avgInv),
-                    totalOrders: totalOrdersPlaced
-                }
-            };
-        }
-
-        // Updating UI
-        function updateKPIs() {
-            const m = simData.metrics;
-            const elProfit = document.getElementById('kpi-profit');
-            elProfit.textContent = formatDollar(m.totalProfit);
-            elProfit.className = 'kpi-value ' + (m.totalProfit >= 0 ? 'text-green' : 'text-red');
-
-            const elSl = document.getElementById('kpi-service-level');
-            elSl.textContent = formatPercent(m.serviceLevel);
-            let slClass = '';
-            if (m.serviceLevel >= 95) slClass = 'text-green';
-            else if (m.serviceLevel >= 85) slClass = 'text-amber';
-            else slClass = 'text-red';
-            elSl.className = 'kpi-value ' + slClass;
-
-            const elFr = document.getElementById('kpi-fill-rate');
-            elFr.textContent = formatPercent(m.fillRate);
-            let frClass = '';
-            if (m.fillRate >= 95) frClass = 'text-green';
-            else if (m.fillRate >= 85) frClass = 'text-amber';
-            else frClass = 'text-red';
-            elFr.className = 'kpi-value ' + frClass;
-
-            const elInv = document.getElementById('kpi-avg-inv');
-            elInv.textContent = m.avgInventory + ' units';
-
-            const elOrd = document.getElementById('kpi-orders');
-            elOrd.textContent = m.totalOrders;
         }
 
         function updateCharts() {
-            const d = simData.data;
+            const r = simData.rec, m = simData.metrics;
+            const pol = currentPolicy();
+            const ss = pol.type === 'sQ' ? pol.s - state.avgDemand * state.lt : pol.S - state.avgDemand * (pol.r + state.lt);
+            const fillLine = (v) => new Array(DAYS).fill(v);
+            const inv = charts.inventory;
+            inv.data.datasets[0].data = Array.from(r.inv);
+            inv.data.datasets[1].data = Array.from(r.ip);
+            inv.data.datasets[2].data = fillLine(m.avgInventory);
+            inv.data.datasets[3].data = fillLine(Math.max(0, ss));
+            inv.data.datasets[4].data = pol.type === 'sQ' ? fillLine(pol.s) : [];
+            inv.data.datasets[4].hidden = pol.type !== 'sQ';
+            inv.update();
 
-            charts.demand.data.datasets[0].data = d.demand;
-            charts.demand.data.datasets[1].data = d.demandSatisfied;
-            charts.demand.data.datasets[2].data = d.lostSales;
+            charts.demand.data.datasets[0].data = Array.from(r.wDemand);
+            charts.demand.data.datasets[1].data = Array.from(r.wSat);
+            charts.demand.data.datasets[2].data = Array.from(r.wLost);
             charts.demand.update();
 
-            charts.inventory.data.datasets[0].data = d.inventory;
-            charts.inventory.data.datasets[1].data = d.avgInventoryLine;
-            charts.inventory.data.datasets[2].data = d.safetyStockLine;
-            charts.inventory.data.datasets[3].data = d.ropLine;
-            charts.inventory.update();
-
-            charts.costs.data.datasets[0].data = d.revenue;
-            charts.costs.data.datasets[1].data = d.cogs;
-            charts.costs.data.datasets[2].data = d.holding;
-            charts.costs.data.datasets[3].data = d.ordering;
-            charts.costs.data.datasets[4].data = d.lostSalesCost;
-            charts.costs.update();
-
-            charts.profit.data.datasets[0].data = d.cumulativeProfit;
+            charts.profit.data.datasets[0].data = Array.from(r.wCum);
             charts.profit.update();
+
+            const c = charts.costs;
+            c.data.datasets[0].data = Array.from(r.wRev).map((v, i) => v - r.wCogs[i]);
+            c.data.datasets[1].data = Array.from(r.wHold);
+            c.data.datasets[2].data = Array.from(r.wOrd);
+            c.data.datasets[3].data = Array.from(r.wLostC);
+            c.update();
         }
 
+        function setKpi(id, text, cls) { const el = document.getElementById(id); el.textContent = text; el.className = 'kpi-value ' + (cls || ''); }
+        function setDelta(id, d, unit, good) {
+            const el = document.getElementById(id);
+            if (!baseline || d === null || Math.abs(d) < 1e-9) { el.textContent = ''; return; }
+            el.textContent = (d > 0 ? '▲ ' : '▼ ') + unit(Math.abs(d)) + ' vs before';
+            el.className = 'kpi-delta ' + ((d > 0) === good ? 'text-green' : 'text-red');
+        }
+        function updateKPIs() {
+            const m = simData.metrics;
+            const tone = (v) => v >= 95 ? 'text-green' : v >= 85 ? 'text-amber' : 'text-red';
+            setKpi('kpi-profit', fmt$(m.profit), m.profit >= 0 ? 'text-green' : 'text-red');
+            setKpi('kpi-service-level', fmtPct(m.serviceLevel), tone(m.serviceLevel));
+            setKpi('kpi-fill-rate', fmtPct(m.fillRate), tone(m.fillRate));
+            setKpi('kpi-avg-inv', Math.round(m.avgInventory).toLocaleString('en-US'));
+            setKpi('kpi-orders', m.orders);
+            setKpi('kpi-turns', m.turns.toFixed(1));
+            const b = baseline;
+            setDelta('kpi-profit-d', b ? m.profit - b.profit : null, (v) => fmtK(v).replace('$', '$'), true);
+            setDelta('kpi-sl-d', b ? m.serviceLevel - b.serviceLevel : null, (v) => v.toFixed(1) + ' pp', true);
+            setDelta('kpi-fr-d', b ? m.fillRate - b.fillRate : null, (v) => v.toFixed(1) + ' pp', true);
+            setDelta('kpi-orders-d', b ? m.orders - b.orders : null, (v) => String(v), false);
+        }
+
+        let demandCache = { key: null, arr: null };
         function runSimulationAndRender() {
-            runSimulation();
+            const key = JSON.stringify([state.demandType, state.avgDemand, state.variability, state.seasonalAmp, state.seasonalPeriod, state.trendGrowth, state.seed]);
+            if (demandCache.key !== key) demandCache = { key, arr: genDemand(state, state.seed) };
+            const res = simulate(state, currentPolicy(), demandCache.arr, true);
+            simData = { rec: res.rec, metrics: res };
             updateKPIs();
             updateCharts();
+            // the landscape belongs to a specific parameter set
+            if (landscape) {
+                if (landscape.key === paramKey(state)) drawLandscape();
+                else { landscape = null; const cv = document.getElementById('landCanvas'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); document.getElementById('landEmpty').style.display = 'flex'; document.getElementById('btnLand').textContent = 'Map the landscape'; ['legMin', 'legMax', 'landGap', 'landTb'].forEach(id => document.getElementById(id).textContent = '—'); }
+            }
+            if (document.getElementById('optResultsBox').classList.contains('visible')) renderOptimizer();
         }
 
-        // Optimization
-        function runOptimization() {
-            const Z = 1.65;
-            const dAnnual = state.avgDemand * 52;
-            const hAnnual = state.costH * 52;
-            const S = state.costS;
-
-            const optQ = Math.round(Math.sqrt((2 * dAnnual * S) / hAnnual));
-            const optROP = Math.round(state.avgDemand * state.lt + Z * state.variability * Math.sqrt(state.lt));
-
-            const totalLostUnits = simData.data.lostSales.reduce((a, b) => a + b, 0);
-            const annualLostApprox = (totalLostUnits / 2) * state.penalty;
-            const expectedCost = (S * dAnnual / optQ) + (hAnnual * optQ / 2) + annualLostApprox;
-
-            document.getElementById('optQText').textContent = `Optimal Q* = ${optQ} units`;
-            document.getElementById('optQFormula').innerHTML = `Q* &nbsp;=&nbsp; &radic;<span style="text-decoration:overline">&nbsp;( 2 &times; ${dAnnual.toFixed(0)} &times; ${S.toFixed(2)} ) / ${hAnnual.toFixed(2)}&nbsp;</span> &nbsp;=&nbsp; ${optQ} units`;
-
-            document.getElementById('optROPText').textContent = `Optimal ROP* = ${optROP} units`;
-            const ssPart = (Z * state.variability * Math.sqrt(state.lt)).toFixed(1);
-            document.getElementById('optROPFormula').innerHTML = `ROP* &nbsp;=&nbsp; d&#772; &times; L &nbsp;+&nbsp; z &times; &sigma;<sub>d</sub> &times; &radic;<span style="text-decoration:overline">&nbsp;L&nbsp;</span><br><br>ROP* &nbsp;=&nbsp; ${parseFloat(state.avgDemand).toFixed(0)} &times; ${parseFloat(state.lt).toFixed(1)} &nbsp;+&nbsp; 1.65 &times; ${parseFloat(state.variability).toFixed(1)} &times; &radic;<span style="text-decoration:overline">&nbsp;${parseFloat(state.lt).toFixed(1)}&nbsp;</span> &nbsp;=&nbsp; ${optROP} units`;
-
-            document.getElementById('optCostText').textContent = `Expected Annual Cost = ${formatDollar(expectedCost)}`;
-
-            document.getElementById('optResultsBox').classList.add('visible');
-
-            pendingOpt = { q: optQ, rop: optROP };
+        /* ---------------- Monte Carlo ---------------- */
+        function runMonteCarlo() {
+            const N = 500, btn = document.getElementById('btnMC'), prog = document.getElementById('mcProg'), bar = prog.querySelector('i');
+            btn.disabled = true; prog.style.display = 'block';
+            const p = { ...state }, pol = currentPolicy(p), profits = [], frs = [];
+            let k = 0;
+            const step = () => {
+                const end = Math.min(N, k + 50);
+                for (; k < end; k++) { const r = simulate(p, pol, genDemand(p, 1000003 + k * 104729), false); profits.push(r.profit); frs.push(r.fillRate); }
+                bar.style.width = (100 * k / N) + '%';
+                if (k < N) return requestAnimationFrame(step);
+                profits.sort((a, b) => a - b); frs.sort((a, b) => a - b);
+                const q = (arr, x) => arr[Math.min(arr.length - 1, Math.floor(x * arr.length))];
+                const lo = profits[0], hi = profits[N - 1], bins = 30, w = (hi - lo) / bins || 1;
+                const counts = new Array(bins).fill(0); profits.forEach(v => counts[Math.min(bins - 1, Math.floor((v - lo) / w))]++);
+                const p5 = q(profits, .05), p95 = q(profits, .95);
+                charts.mc.data.labels = counts.map((_, i) => fmtK(lo + (i + 0.5) * w));
+                charts.mc.data.datasets[0].data = counts;
+                charts.mc.data.datasets[0].backgroundColor = counts.map((_, i) => { const mid = lo + (i + 0.5) * w; return mid < 0 ? COLORS.coral : (mid < p5 || mid > p95) ? 'rgba(42,157,143,.45)' : COLORS.teal; });
+                charts.mc.update();
+                document.getElementById('mcP5').textContent = fmtK(p5);
+                document.getElementById('mcP50').textContent = fmtK(q(profits, .5));
+                document.getElementById('mcP95').textContent = fmtK(p95);
+                document.getElementById('mcLoss').textContent = fmtPct(100 * profits.filter(v => v < 0).length / N);
+                document.getElementById('mcFr5').textContent = fmtPct(q(frs, .05));
+                document.getElementById('mcFr50').textContent = fmtPct(q(frs, .5));
+                btn.disabled = false; btn.textContent = 'Run again'; setTimeout(() => prog.style.display = 'none', 300);
+            };
+            requestAnimationFrame(step);
         }
 
-        function applyOptimization() {
-            if (!pendingOpt) return;
-
-            // Set sliders & inputs
-            const sliderQ = document.getElementById('slider-q');
-            const numQ = document.getElementById('num-q');
-            const sliderROP = document.getElementById('slider-rop');
-            const numROP = document.getElementById('num-rop');
-
-            let applyQ = pendingOpt.q;
-            let applyROP = pendingOpt.rop;
-
-            if (applyQ > parseInt(sliderQ.max)) sliderQ.max = applyQ;
-            if (applyROP > parseInt(sliderROP.max)) sliderROP.max = applyROP;
-
-            sliderQ.value = applyQ;
-            numQ.value = applyQ;
-            state.q = applyQ;
-
-            sliderROP.value = applyROP;
-            numROP.value = applyROP;
-            state.rop = applyROP;
-
-            runSimulationAndRender();
-        }
-
-        // Boot
         window.addEventListener('DOMContentLoaded', () => {
             initBindings();
             initCharts();
+            initLandscapeEvents();
+            setPolicy(state.policy);
             updateDemandTypeVisibility();
             runSimulationAndRender();
         });
-
     </script>
 </body>
 
