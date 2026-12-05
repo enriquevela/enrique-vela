@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <title>Enrique Vela</title>
     <script>
-      // Unknown paths: send /cv, /projects, /contact to their hash routes; anything else to home.
+      // Unknown paths: send /cv, /projects, /contact to their section on the single page; anything else to home.
       var p = location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
-      var routes = ['cv', 'projects', 'contact'];
-      location.replace(routes.indexOf(p) > -1 ? '/#/' + p : '/');
+      var routes = { cv: 'experience', projects: 'projects', contact: 'contact' };
+      location.replace(routes[p] ? '/#' + routes[p] : '/');
     </script>
   </head>
   <body><a href="/">Enrique Vela</a></body>
