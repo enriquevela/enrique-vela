@@ -8,7 +8,7 @@
   <meta name="description" content="An interactive 3D open differential: see why a car's wheels must turn at different speeds, take the gearbox apart, and drive it on ice.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Instrument+Sans:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <script type="importmap">
   { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -18,20 +18,20 @@
   <style>
     :root {
       --bg: #0b0c0e;
-      --panel: rgba(18, 20, 24, .78);
+      --panel: rgba(13, 14, 17, .86);
       --line: rgba(255, 255, 255, .09);
       --line2: rgba(255, 255, 255, .16);
       --text: #e9e7e2;
-      --muted: #8b8d93;
-      --dim: #5c5f66;
+      --muted: #a3a5ab;
+      --dim: #85888f;
       --left: #6fa8ff;
       --right: #ff8a4c;
       --carrier: #e3c27a;
       --ok: #7fd1a8;
       --warn: #ff6b5e;
-      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
-      --sans: 'Inter', -apple-system, Helvetica, sans-serif;
-      --display: 'Instrument Sans', 'Inter', sans-serif;
+      --mono: 'Instrument Sans', -apple-system, Helvetica, sans-serif;
+      --sans: 'Instrument Sans', -apple-system, Helvetica, sans-serif;
+      --display: 'Instrument Sans', -apple-system, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     ::selection { background: var(--right); color: #111; }
@@ -48,13 +48,13 @@
     .bar { position: fixed; top: 0; left: 0; right: 0; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; z-index: 20; pointer-events: none; }
     .brand { display: flex; align-items: baseline; gap: 12px; pointer-events: auto; }
     .brand b { font-family: var(--display); font-weight: 600; font-size: 15px; letter-spacing: -.01em; }
-    .brand span { font-family: var(--mono); font-size: 10.5px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
-    .modes { display: flex; gap: 2px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); border-radius: 999px; padding: 3px; pointer-events: auto; opacity: 0; transform: translateY(-6px); transition: .4s; }
+    .brand span { font-family: var(--mono); font-size: 10.5px; color: var(--muted);  }
+    .modes { display: flex; gap: 2px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line);  padding: 3px; pointer-events: auto; opacity: 0; transform: translateY(-6px); transition: .4s; }
     body.lab .modes { opacity: 1; transform: none; }
-    .modes button { font-size: 12px; padding: 6px 14px; border-radius: 999px; color: var(--muted); transition: .2s; }
+    .modes button { font-size: 12px; padding: 6px 14px;  color: var(--muted); transition: .2s; }
     .modes button.on { background: var(--text); color: #111; }
     .bar-right { display: flex; gap: 8px; pointer-events: auto; }
-    .chip { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; padding: 7px 12px; border: 1px solid var(--line2); border-radius: 999px; color: var(--muted); transition: .2s; }
+    .chip { font-family: var(--mono); font-size: 10.5px;  padding: 7px 12px; border: 1px solid var(--line2);  color: var(--muted); transition: .2s; }
     .chip:hover { color: var(--text); border-color: rgba(255, 255, 255, .3); }
 
     /* ---------- story ---------- */
@@ -63,20 +63,20 @@
     .scene:first-child { height: 110vh; }
     .cap { max-width: 470px; opacity: 0; transform: translateY(24px); transition: opacity .7s, transform .7s; }
     .cap.on { opacity: 1; transform: none; }
-    .cap .k { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 18px; display: flex; gap: 10px; align-items: center; }
+    .cap .k { font-family: var(--mono); font-size: 11px;  color: var(--muted); margin-bottom: 18px; display: flex; gap: 10px; align-items: center; }
     .cap .k i { display: inline-block; width: 28px; height: 1px; background: var(--muted); }
     .cap h1 { font-family: var(--display); font-weight: 500; font-size: clamp(44px, 6.2vw, 88px); line-height: .98; letter-spacing: -.035em; }
     .cap h2 { font-family: var(--display); font-weight: 500; font-size: clamp(30px, 3.6vw, 50px); line-height: 1.04; letter-spacing: -.025em; }
     .cap p { margin-top: 20px; font-size: 16px; line-height: 1.6; color: #b9b8b4; font-weight: 300; max-width: 430px; }
     .cap p em { font-style: normal; color: var(--text); }
     .cap .l { color: var(--left); } .cap .r { color: var(--right); } .cap .c { color: var(--carrier); }
-    .scroll-hint { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 6; font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 10px; transition: opacity .4s; pointer-events: none; }
+    .scroll-hint { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 6; font-family: var(--mono); font-size: 10.5px;  color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 10px; transition: opacity .4s; pointer-events: none; }
     .scroll-hint i { width: 1px; height: 34px; background: linear-gradient(var(--muted), transparent); animation: drip 1.8s ease-in-out infinite; }
     @keyframes drip { 0% { transform: scaleY(0); transform-origin: top } 50% { transform: scaleY(1); transform-origin: top } 51% { transform-origin: bottom } 100% { transform: scaleY(0); transform-origin: bottom } }
-    .cta { pointer-events: auto; margin-top: 30px; display: inline-flex; align-items: center; gap: 12px; background: var(--text); color: #111; padding: 14px 22px; border-radius: 999px; font-size: 14px; font-weight: 500; transition: transform .2s; }
+    .cta { pointer-events: auto; margin-top: 30px; display: inline-flex; align-items: center; gap: 12px; background: var(--text); color: #111; padding: 14px 22px;  font-size: 14px; font-weight: 500; transition: transform .2s; }
     .cta:hover { transform: translateX(3px); }
     .progress { position: fixed; right: 26px; top: 50%; transform: translateY(-50%); z-index: 6; display: flex; flex-direction: column; gap: 10px; transition: opacity .4s; }
-    .progress i { width: 2px; height: 26px; background: var(--line2); border-radius: 1px; transition: background .3s; }
+    .progress i { width: 2px; height: 26px; background: var(--line2);  transition: background .3s; }
     .progress i.on { background: var(--text); }
     body.lab .story, body.lab .scroll-hint, body.lab .progress { opacity: 0 !important; pointer-events: none; }
     body.lab .story { visibility: hidden; }
@@ -85,34 +85,34 @@
     .lab-ui { position: fixed; inset: 0; z-index: 10; pointer-events: none; opacity: 0; transition: opacity .5s; }
     body.lab .lab-ui { opacity: 1; }
     body.lab .lab-ui > * { pointer-events: auto; }
-    .side { position: absolute; left: 20px; top: 72px; bottom: 20px; width: 300px; background: var(--panel); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); border: 1px solid var(--line); border-radius: 14px; overflow-y: auto; padding: 6px 0 10px; scrollbar-width: thin; scrollbar-color: #333 transparent; }
+    .side { position: absolute; left: 20px; top: 72px; bottom: 20px; width: 300px; background: var(--panel);   border: 1px solid var(--line);  overflow-y: auto; padding: 6px 0 10px; scrollbar-width: thin; scrollbar-color: #333 transparent; }
     .sec { padding: 14px 20px 6px; border-top: 1px solid var(--line); }
     .sec:first-child { border-top: 0; }
-    .sec h3 { font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; }
+    .sec h3 { font-family: var(--mono); font-size: 10px; font-weight: 500;  color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; }
     .ctl { margin-bottom: 14px; }
     .ctl .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; font-size: 12.5px; }
     .ctl .top b { font-family: var(--mono); font-weight: 500; font-size: 12px; color: var(--text); }
     .ctl .ends { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 9.5px; color: var(--dim); margin-top: 4px; }
     input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; background: transparent; cursor: pointer; }
-    input[type=range]::-webkit-slider-runnable-track { height: 2px; background: var(--line2); border-radius: 1px; }
+    input[type=range]::-webkit-slider-runnable-track { height: 2px; background: var(--line2);  }
     input[type=range]::-moz-range-track { height: 2px; background: var(--line2); }
     input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--text); margin-top: -6px; box-shadow: 0 0 0 4px rgba(255, 255, 255, .06); transition: box-shadow .15s; }
     input[type=range]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 6px rgba(255, 255, 255, .1); }
     input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--text); border: 0; }
     input.l::-webkit-slider-thumb { background: var(--left); } input.r::-webkit-slider-thumb { background: var(--right); }
     .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px; }
-    .tg { font-size: 11.5px; padding: 8px 8px; border: 1px solid var(--line2); border-radius: 8px; color: var(--muted); text-align: center; transition: .15s; }
+    .tg { font-size: 11.5px; padding: 8px 8px; border: 1px solid var(--line2);  color: var(--muted); text-align: center; transition: .15s; }
     .tg.on { border-color: var(--text); color: var(--text); background: rgba(255, 255, 255, .06); }
     .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .presets button { font-size: 11px; padding: 6px 10px; border: 1px solid var(--line2); border-radius: 999px; color: var(--muted); }
+    .presets button { font-size: 11px; padding: 6px 10px; border: 1px solid var(--line2);  color: var(--muted); }
     .presets button:hover { color: var(--text); border-color: rgba(255, 255, 255, .35); }
     .eq { font-family: var(--mono); font-size: 11px; line-height: 1.9; color: #b9b8b4; }
     .eq b { color: var(--text); font-weight: 500; }
     .eq small { display: block; color: var(--dim); font-size: 10px; line-height: 1.6; margin-top: 6px; }
 
     .hud { position: absolute; right: 20px; top: 72px; width: 280px; display: flex; flex-direction: column; gap: 10px; }
-    .card { background: var(--panel); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
-    .card h4 { font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; }
+    .card { background: var(--panel);   border: 1px solid var(--line);  padding: 14px 16px; }
+    .card h4 { font-family: var(--mono); font-size: 10px; font-weight: 500;  color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; }
     .rows { display: grid; gap: 7px; }
     .row { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 8px; font-size: 12.5px; }
     .row .dot { width: 8px; height: 8px; border-radius: 50%; }
@@ -120,31 +120,31 @@
     .row b small { color: var(--muted); font-size: 10px; margin-left: 3px; }
     .bars { display: grid; gap: 8px; margin-top: 4px; }
     .bar2 { display: grid; grid-template-columns: 52px 1fr 64px; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
-    .bar2 .t { height: 6px; background: rgba(255, 255, 255, .06); border-radius: 3px; overflow: hidden; }
-    .bar2 .t i { display: block; height: 100%; border-radius: 3px; transition: width .25s; }
+    .bar2 .t { height: 6px; background: rgba(255, 255, 255, .06);  overflow: hidden; }
+    .bar2 .t i { display: block; height: 100%;  transition: width .25s; }
     .bar2 span:last-child { text-align: right; color: var(--text); }
     #chart { width: 100%; height: 96px; display: block; }
     .status { font-size: 12px; line-height: 1.5; color: #c9c7c2; }
     .status b { font-weight: 600; }
     .status.alert { color: #ffd9d4; }
-    .status .pill { display: inline-block; font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em; padding: 3px 7px; border-radius: 4px; margin-bottom: 6px; background: rgba(127, 209, 168, .14); color: var(--ok); }
+    .status .pill { display: inline-block; font-family: var(--mono); font-size: 9.5px;  padding: 3px 7px;  margin-bottom: 6px; background: rgba(127, 209, 168, .14); color: var(--ok); }
     .status.alert .pill { background: rgba(255, 107, 94, .16); color: var(--warn); }
 
-    .tip { position: fixed; z-index: 30; pointer-events: none; background: rgba(12, 13, 16, .92); border: 1px solid var(--line2); border-radius: 10px; padding: 10px 12px; max-width: 250px; font-size: 12px; line-height: 1.45; opacity: 0; transition: opacity .12s; }
+    .tip { position: fixed; z-index: 30; pointer-events: none; background: rgba(12, 13, 16, .92); border: 1px solid var(--line2);  padding: 10px 12px; max-width: 250px; font-size: 12px; line-height: 1.45; opacity: 0; transition: opacity .12s; }
     .tip b { display: block; font-family: var(--display); font-size: 14px; font-weight: 600; margin-bottom: 3px; }
     .tip span { color: #b9b8b4; }
     .tip code { display: block; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: var(--carrier); }
     .labels { position: fixed; inset: 0; pointer-events: none; z-index: 8; }
-    .lbl { position: absolute; font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--text); white-space: nowrap; transform: translate(-50%, -100%); padding-bottom: 22px; transition: opacity .3s; }
+    .lbl { position: absolute; font-family: var(--mono); font-size: 10px;  color: var(--text); white-space: nowrap; transform: translate(-50%, -100%); padding-bottom: 22px; transition: opacity .3s; }
     .lbl::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 1px; height: 18px; background: rgba(255, 255, 255, .45); }
     .lbl::before { content: ""; position: absolute; left: calc(50% - 3px); bottom: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--text); }
-    .gtag { position: absolute; transform: translate(-50%, -50%); font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; color: var(--carrier); background: rgba(11, 12, 14, .82); border: 1px solid var(--line2); padding: 4px 8px; border-radius: 6px; white-space: nowrap; transition: opacity .3s; }
+    .gtag { position: absolute; transform: translate(-50%, -50%); font-family: var(--mono); font-size: 10.5px;  color: var(--carrier); background: rgba(11, 12, 14, .82); border: 1px solid var(--line2); padding: 4px 8px;  white-space: nowrap; transition: opacity .3s; }
     .gtag.l { color: var(--left); } .gtag.r { color: var(--right); }
     .gtag.up { transform: translate(-50%, -150%); } .gtag.down { transform: translate(-50%, 50%); }
-    .hint { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); font-family: var(--mono); font-size: 10.5px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; display: flex; gap: 18px; }
+    .hint { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); font-family: var(--mono); font-size: 10.5px; color: var(--muted);  display: flex; gap: 18px; }
     .hint b { color: var(--text); font-weight: 500; }
     .nogl { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 30px; z-index: 50; color: var(--muted); }
-    .foot { position: absolute; right: 22px; bottom: 20px; font-family: var(--mono); font-size: 10px; color: var(--dim); letter-spacing: .06em; }
+    .foot { position: absolute; right: 22px; bottom: 20px; font-family: var(--mono); font-size: 10px; color: var(--dim);  }
     .foot a { color: var(--muted); text-decoration: none; }
 
     body.lab #btnLab { display: none; }
@@ -168,6 +168,80 @@
       body.lab .brand, .scroll-hint { display: none; }
       .lbl { display: none; }
     }
+
+    /* ---------- plain interface: text, lines and square edges ---------- */
+    .bar { height: 60px; }
+    .brand { gap: 0; }
+    .brand b { font-size: 16px; }
+    .modes { gap: 22px; background: none; border: 0; padding: 0; }
+    .modes button { font-size: 14px; padding: 4px 0; border-bottom: 1px solid transparent; }
+    .modes button.on { background: none; color: var(--text); border-bottom-color: var(--text); }
+    .bar-right { gap: 24px; align-items: center; }
+    .chip, .home { font-size: 14px; padding: 4px 0; border: 0; color: var(--muted); text-decoration: none; white-space: nowrap; }
+    .chip:hover, .home:hover { color: var(--text); }
+    .home .mini { display: none; }
+    .cap .k { font-size: 16px; margin-bottom: 16px; }
+    .cta { padding: 13px 20px; font-size: 15px; }
+    .scroll-hint { font-size: 13px; }
+
+    .side { left: 0; top: 60px; bottom: 0; width: 312px; border-width: 1px 1px 0 0; padding: 4px 8px 16px; }
+    .sec { padding: 18px 20px 8px; }
+    .sec h3, .card h4 { font-size: 15px; font-weight: 600; color: var(--text); }
+    .sec h3 { margin-bottom: 14px; }
+    .ctl .top, .row { font-size: 13.5px; }
+    .ctl .top span, .row span:nth-child(2) { color: #c9c7c2; }
+    .ctl .top b, .row b { font-size: 13.5px; font-variant-numeric: tabular-nums; }
+    .ctl .ends { font-size: 12px; margin-top: 0; }
+    input[type=range]::-webkit-slider-runnable-track { height: 1px; background: rgba(255, 255, 255, .34); }
+    input[type=range]::-webkit-slider-thumb { width: 5px; height: 15px; border-radius: 0; margin-top: -7px; box-shadow: none; }
+    input[type=range]:hover::-webkit-slider-thumb { box-shadow: none; }
+    input[type=range]::-moz-range-thumb { width: 5px; height: 15px; border-radius: 0; }
+    .presets { gap: 6px 16px; }
+    .presets button { font-size: 13.5px; padding: 0; border: 0; color: var(--text); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .3); text-underline-offset: 4px; }
+    .presets button:hover { text-decoration-color: currentColor; }
+    .toggles { gap: 8px 12px; }
+    .tg { font-size: 13.5px; padding: 0; border: 0; text-align: left; display: flex; align-items: center; gap: 8px; }
+    .tg::before { content: ""; width: 9px; height: 9px; border: 1px solid var(--muted); flex: none; }
+    .tg.on { background: none; }
+    .tg.on::before { background: var(--text); border-color: var(--text); }
+    .eq { font-size: 13px; }
+    .eq small { font-size: 12px; }
+
+    .hud { right: 0; top: 60px; width: 300px; gap: 0; background: var(--panel); border: solid var(--line); border-width: 1px 0 1px 1px; }
+    .card { background: none; border: 0; border-top: 1px solid var(--line); padding: 16px 24px 18px; }
+    .card:first-child { border-top: 0; }
+    .card h4 span + span { font-weight: 400; font-size: 13px; color: var(--muted); }
+    .row .dot { width: 12px; height: 3px; border-radius: 0; }
+    .row { grid-template-columns: 14px 1fr auto; }
+    .bar2 { font-size: 13px; font-variant-numeric: tabular-nums; }
+    .bar2 .t { height: 3px; }
+    .status { font-size: 13.5px; }
+    .status .pill { background: none !important; font-size: 13.5px; font-weight: 600; padding: 0; margin: 0 0 2px; }
+    .tip { font-size: 13px; }
+    .tip b { font-size: 15px; }
+    .tip code { font-size: 13px; }
+    .lbl { font-size: 13px; }
+    .gtag { font-size: 13px; border: 0; }
+    .hint, .foot { font-size: 13px; }
+    .foot { right: 24px; }
+
+    @media (max-width: 860px) {
+      .side { left: 0; right: 0; bottom: 0; top: auto; width: auto; height: 40vh; border-width: 1px 0 0; padding: 0; }
+      .hud { left: 0; right: 0; top: 56px; width: auto; border-width: 1px 0; }
+      .hud .card { min-width: 250px; border-top: 0; border-left: 1px solid var(--line); padding: 12px 18px 14px; }
+      .hud .card:first-child { border-left: 0; }
+      .bar { height: 56px; }
+      .bar-right, .modes { gap: 16px; }
+      .chip, .home { padding: 4px 0; font-size: 14px; }
+      .modes button { padding: 4px 0; }
+      body.lab .home, .home span { display: none; }
+      .home .mini { display: inline; }
+      .side, .hud { background: rgba(13, 14, 17, .95); }
+      .hud { max-height: 168px; }
+      .hud .card { overflow-y: auto; scrollbar-width: none; }
+      .cap { margin: 0 -7vw; padding: 56px 7vw 8px; max-width: none; background: linear-gradient(rgba(11, 12, 14, 0), rgba(11, 12, 14, .78) 26%, rgba(11, 12, 14, .78) 82%, rgba(11, 12, 14, 0)); }
+      .cap .k { margin-bottom: 10px; }
+    }
   </style>
 </head>
 
@@ -178,7 +252,7 @@
   <div class="nogl" id="nogl">This page needs WebGL, which your browser has turned off.</div>
 
   <div class="bar">
-    <div class="brand"><b>Open Differential</b><span>Interactive 3D · Vehicle dynamics</span></div>
+    <div class="brand"><b>Open Differential</b></div>
     <div class="modes">
       <button data-mode="diff" class="on">Differential</button>
       <button data-mode="turn">Turning</button>
@@ -187,23 +261,24 @@
       <button class="chip" id="btnUnits">km/h · m</button>
       <button class="chip" id="btnStory">Story</button>
       <button class="chip" id="btnLab">Open the lab</button>
+      <a class="home" href="../../index.html#projects">← <span>All projects</span><span class="mini">Projects</span></a>
     </div>
   </div>
 
   <!-- ===================== STORY ===================== -->
   <div class="story" id="story">
     <section class="scene"><div class="cap" data-i="0">
-      <div class="k"><i></i>A problem every car solves</div>
+      <div class="k">A problem every car solves</div>
       <h1>Two wheels.<br>One axle.<br>Different roads.</h1>
       <p>When a car turns, the <em class="r">outer wheel</em> travels a longer arc than the <em class="l">inner one</em>, in the same time. Bolt both to one solid shaft and one of them has to skid.</p>
     </div></section>
     <section class="scene"><div class="cap" data-i="1">
-      <div class="k"><i></i>01 · The rear axle</div>
+      <div class="k">The rear axle</div>
       <h2>So the axle is split in two.</h2>
       <p>The engine's torque arrives through the driveshaft, but each half-shaft must be free to spin at its own speed. Something in the middle has to share the torque without forcing the speeds to match.</p>
     </div></section>
     <section class="scene"><div class="cap" data-i="2">
-      <div class="k"><i></i>02 · Inside the housing</div>
+      <div class="k">Inside the housing</div>
       <h2>The open differential.</h2>
       <p>The <em class="c">pinion</em> turns the <em class="c">ring gear</em> and the carrier bolted to it. Inside, small <em>spider gears</em> push on two <em>side gears</em>, one per wheel. Driving straight, the spiders don't spin. In a turn, they roll, and one wheel speeds up exactly as much as the other slows down.</p>
       <p style="font-family:var(--mono);font-size:13px;color:var(--carrier)">ω<sub>carrier</sub> = (ω<sub>left</sub> + ω<sub>right</sub>) / 2</p>
@@ -774,7 +849,8 @@
     function frameTurn(dur = 1) {
       const { R, turning } = physics(S);
       const Rv = turning ? Math.min(R, 45) + S.track : 10;
-      flyTo(new THREE.Vector3(0, Math.max(14, Rv * 3.3), Math.max(9, Rv * 2.0)), turning ? new THREE.Vector3(0, 0, 0) : car.position.clone(), dur);
+      const far = innerWidth < innerHeight ? 1.45 : 1; // the whole circle has to fit on a phone
+      flyTo(new THREE.Vector3(0, Math.max(14, Rv * 3.3) * far, Math.max(9, Rv * 2.0) * far), turning ? new THREE.Vector3(0, 0, 0) : car.position.clone(), dur);
     }
     function setMode(m) {
       S.mode = m;
@@ -854,7 +930,7 @@
       for (let i = 0; i <= 3; i++) { const y = 4 + (H - 8) * i / 3; cg.beginPath(); cg.moveTo(0, y); cg.lineTo(W, y); cg.stroke(); }
       const line = (arr, c) => { cg.beginPath(); arr.forEach((v, i) => { const x = W * i / 119, y = 4 + (H - 8) * (1 - (v - mn) / rg); i ? cg.lineTo(x, y) : cg.moveTo(x, y); }); cg.strokeStyle = c; cg.lineWidth = 1.8; cg.stroke(); };
       line(hist.L, '#6fa8ff'); line(hist.R, '#ff8a4c');
-      cg.fillStyle = '#8b8d93'; cg.font = '10px JetBrains Mono'; cg.fillText(mx.toFixed(0), 4, 12); cg.fillText(mn.toFixed(0), 4, H - 4);
+      cg.fillStyle = '#8b8d93'; cg.font = '10px Instrument Sans'; cg.fillText(mx.toFixed(0), 4, 12); cg.fillText(mn.toFixed(0), 4, H - 4);
     }
 
     /* =====================================================================
@@ -1021,10 +1097,10 @@
         if (ph.slipping) {
           st.className = 'status alert';
           const w = ph.slipSide === 'L' ? 'left' : 'right', o = ph.slipSide === 'L' ? 'right' : 'left';
-          st.innerHTML = `<span class="pill">${ph.stuck ? 'STUCK' : 'WHEELSPIN'}</span><br>The ${w} tyre can only take <b>${ph.cap.toFixed(0)} N·m</b> before it spins. An open diff gives both wheels the same torque, so the ${o} wheel, on good grip, also gets only ${ph.cap.toFixed(0)} N·m. ${ph.stuck ? 'Not enough to move the car: the ' + w + ' wheel spins at twice the carrier speed while the ' + o + ' one stands still.' : 'The ' + w + ' wheel spins faster than the car is moving.'} This is why limited-slip and locking diffs exist.`;
+          st.innerHTML = `<span class="pill">${ph.stuck ? 'Stuck' : 'Wheelspin'}</span><br>The ${w} tyre can only take <b>${ph.cap.toFixed(0)} N·m</b> before it spins. An open diff gives both wheels the same torque, so the ${o} wheel, on good grip, also gets only ${ph.cap.toFixed(0)} N·m. ${ph.stuck ? 'Not enough to move the car: the ' + w + ' wheel spins at twice the carrier speed while the ' + o + ' one stands still.' : 'The ' + w + ' wheel spins faster than the car is moving.'} This is why limited-slip and locking diffs exist.`;
         } else {
           st.className = 'status';
-          st.innerHTML = `<span class="pill">GRIP OK</span><br>Torque is split 50 / 50: <b>${ph.TL.toFixed(0)} N·m</b> per wheel from ${S.torque} N·m × ${S.ratio.toFixed(2)} final drive.`;
+          st.innerHTML = `<span class="pill">Both tyres grip</span><br>Torque is split 50 / 50: <b>${ph.TL.toFixed(0)} N·m</b> per wheel from ${S.torque} N·m × ${S.ratio.toFixed(2)} final drive.`;
         }
         if (S.mode === 'turn') {
           $('gR').textContent = fmtLen(ph.R);
