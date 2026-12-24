@@ -234,6 +234,7 @@
       .bar-right, .modes { gap: 16px; }
       .chip, .home { padding: 4px 0; font-size: 14px; }
       .modes button { padding: 4px 0; }
+      body:not(.lab) .modes { display: none; } /* it was taking the room of the back link */
       body.lab .home, .home span { display: none; }
       .home .mini { display: inline; }
       .side, .hud { background: rgba(13, 14, 17, .95); }
