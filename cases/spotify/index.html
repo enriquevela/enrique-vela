@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spotify's billion, month by month · Enrique Vela</title>
+    <meta name="description" content="In 2016 Spotify borrowed $1bn that grew dearer every six months it stayed private. Move the listing date and see what the lenders collect." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://enriquevela.com/cases/spotify/" />
+    <meta property="og:title" content="Spotify's billion, month by month" />
+    <meta property="og:description" content="A loan that grew dearer every six months the company stayed private. Move the listing date and see." />
+    <meta property="og:image" content="https://enriquevela.com/og-image.png" />
+    <style>
+      #wave { cursor: ew-resize; touch-action: pan-y; }
+      .transport { margin-top: 4px; }
+      .key { display: flex; flex-wrap: wrap; gap: 4px 26px; margin: 0 0 14px; padding: 0; list-style: none; font-size: 18px; color: #44403c; }
+      .key i { display: inline-block; width: 11px; height: 11px; margin-right: 8px; }
+      .second { border-top: 1px solid var(--line-strong); }
+      .price .dial { max-width: 520px; margin: 22px 0 0; }
+      .price .marks { margin: 2px 0 0; font-size: 18px; color: var(--muted); }
+      .price .marks .textbtn { padding: 4px 0; margin-right: 22px; }
+      @media (max-width: 860px) {
+        .second .draw { order: 0; }
+      }
+    </style>
+    <script type="module" crossorigin src="../../assets/spotify-Czbbgv5r.js"></script>
+    <link rel="modulepreload" crossorigin href="../../assets/wght-italic-BheGqVsv.js">
+    <link rel="modulepreload" crossorigin href="../../assets/svg-BHFrvPvl.js">
+    <link rel="stylesheet" crossorigin href="../../assets/wght-italic-BNOsS9SE.css">
+    <link rel="stylesheet" crossorigin href="../../assets/svg-BTATbyzz.css">
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <a href="../../">Enrique Vela</a>
+        <a href="../../docs/Spotify_Financing_Journey.pdf">The full case, PDF</a>
+      </header>
+      <main>
+        <h1>Spotify's billion, month by month</h1>
+        <p class="lede">In April 2016 Spotify borrowed $1bn that would turn into shares when it went public. Until then the interest piled up and the lenders' discount widened every six months. Move the date and see what waiting costs.</p>
+        <section class="work" style="margin-top: 34px; border-top: 1px solid var(--line-strong)">
+          <div class="side">
+            <h2 id="title"></h2>
+            <dl class="figures">
+              <div><dt>Owed, with interest</dt><dd id="o-owed"></dd></div>
+              <div><dt>Discount on the shares</dt><dd id="o-disc"></dd></div>
+              <div><dt id="l-worth"></dt><dd id="o-worth"></dd></div>
+              <div class="main"><dt>Return a year</dt><dd id="o-irr"></dd></div>
+            </dl>
+            <p id="waiting"></p>
+          </div>
+          <div class="draw">
+            <ul class="key">
+              <li><i style="background:#a89c8c"></i>the $1bn lent</li>
+              <li><i style="background:#3a342f"></i>interest</li>
+              <li><i style="background:#730f17"></i>gain from the discount</li>
+            </ul>
+            <svg id="wave" role="img" aria-label="What the lenders collect for each possible listing month, from 2016 to 2021"></svg>
+            <div class="transport">
+              <input type="range" id="s-t" min="0" max="60" step="1" aria-label="Listing date" />
+              <button type="button" class="textbtn" id="play">Play the five years</button>
+            </div>
+          </div>
+        </section>
+        <section class="work second">
+          <div class="side">
+            <h2>The share price cancels out</h2>
+            <p id="versus"></p>
+          </div>
+          <div class="draw price">
+            <svg id="company" role="img" aria-label="Share of the company that goes to the lenders, to scale"></svg>
+            <label class="dial"><span>Value of Spotify at the listing</span><output id="o-v"></output><input type="range" id="s-v" min="0" max="1000" step="1" /></label>
+            <p class="marks"><button type="button" class="textbtn" data-v="8500">$8.5bn, June 2015 round</button><button type="button" class="textbtn" data-v="26500">$26.5bn, first day of trading</button></p>
+          </div>
+        </section>
+        <section class="notes">
+          <div>
+            <p class="pdf"><a href="../../docs/Spotify_Financing_Journey.pdf">Read the full case, 40 pages</a></p>
+            <p><a href="../idealista/">Idealista, drawn to scale</a></p>
+          </div>
+          <div>
+            <p>Spotify did not wait. It swapped the note for shares in December 2017 and January 2018 and listed on 3 April 2018. The case puts the lenders at 4% to 5% of the company and about 22% a year.</p>
+            <p>The terms come from the case written by Eduardo Diosdado, Jaime Fernández, Carla Höhne, Daniel Maestre, Chloe Tomasiak and Enrique Vela for the Comillas Private Equity &amp; Venture Capital Club. The dates of the discount steps and the payment at maturity come from <a href="https://www.sec.gov/Archives/edgar/data/1639920/000119312518063434/d494294df1.htm">Spotify's F-1</a>.</p>
+            <p>Simplified: any listing counts as a conversion, interest compounds once a year, and a price cap that could have given the lenders more is left out. Educational use only.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

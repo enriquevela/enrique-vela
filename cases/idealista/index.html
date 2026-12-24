@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Idealista, drawn to scale · Enrique Vela</title>
+    <meta name="description" content="Three sponsors in a row bought Idealista. Each deal drawn as a floor plan to scale: EBITDA wide, multiple deep, price as floor area." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://enriquevela.com/cases/idealista/" />
+    <meta property="og:title" content="Idealista, drawn to scale" />
+    <meta property="og:description" content="Three sponsors in a row bought it. Each deal is a floor plan, and the next one is yours to draw." />
+    <meta property="og:image" content="https://enriquevela.com/og-image.png" />
+    <style>
+      #grip { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; cursor: nwse-resize; touch-action: none; display: grid; place-items: center; }
+      #grip[hidden] { display: none; }
+      #grip::before { content: ''; width: 16px; height: 16px; background: #730f17; outline: 3px solid #faf8f4; }
+      #grip:focus-visible { outline: none; }
+      #grip:focus-visible::before { outline: 3px solid #1b1917; }
+    </style>
+    <script type="module" crossorigin src="../../assets/idealista-BFRNlR7M.js"></script>
+    <link rel="modulepreload" crossorigin href="../../assets/wght-italic-BheGqVsv.js">
+    <link rel="modulepreload" crossorigin href="../../assets/svg-BHFrvPvl.js">
+    <link rel="stylesheet" crossorigin href="../../assets/wght-italic-BNOsS9SE.css">
+    <link rel="stylesheet" crossorigin href="../../assets/svg-BTATbyzz.css">
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <a href="../../">Enrique Vela</a>
+        <a href="../../docs/Idealista_The_SBO_Company.pdf">The full case, PDF</a>
+      </header>
+      <main>
+        <h1>Idealista, drawn to scale</h1>
+        <p class="lede">Three private equity firms have bought it, one from the other. Here each purchase is a floor plan: as wide as the profit, as deep as the multiple paid for it. The floor area is the price.</p>
+        <div class="stops" id="stops" role="tablist" aria-label="Owners"></div>
+        <section class="work" id="panel" role="tabpanel">
+          <div class="side">
+            <h2 id="title"></h2>
+            <div id="story"></div>
+            <div id="deal" hidden>
+              <p>Cinven, EQT and management hold €2,485m of equity. Drag the corner to the plan you think they can sell.</p>
+              <label class="dial"><span>EBITDA at the sale</span><output id="o-e"></output><input type="range" id="s-e" min="50" max="270" step="1" /></label>
+              <label class="dial"><span>Multiple at the sale</span><output id="o-m"></output><input type="range" id="s-m" min="8" max="40" step="0.1" /></label>
+              <label class="dial"><span>Years held</span><output id="o-y"></output><input type="range" id="s-y" min="3" max="8" step="1" /></label>
+              <dl class="figures" aria-live="polite">
+                <div class="main"><dt>Return a year</dt><dd id="r-irr"></dd></div>
+                <div><dt>Money multiple</dt><dd id="r-moic"></dd></div>
+                <div><dt>Profit growth it takes, a year</dt><dd id="r-g"></dd></div>
+              </dl>
+              <p id="r-next"></p>
+              <p class="small">EQT got about 17% a year of profit growth out of it, from €50m to €94m in four years.</p>
+            </div>
+          </div>
+          <div class="draw">
+            <svg id="plan" role="img"></svg>
+            <div id="grip" role="slider" tabindex="0" aria-label="Corner of the plan at the sale. Arrow keys change profit and multiple" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden></div>
+            <p class="caption">Fine lines: what private equity paid for European tech, media and telecom companies, 2018 to 2024. Dashes: the plan before.</p>
+          </div>
+        </section>
+        <section class="notes">
+          <div>
+            <p class="pdf"><a href="../../docs/Idealista_The_SBO_Company.pdf">Read the full case, 62 pages</a></p>
+            <p><a href="../spotify/">The Spotify note, month by month</a></p>
+          </div>
+          <div>
+            <p>All deal figures come from the case written by Alejandro de Frutos Lázaro and Enrique Vela for the Comillas Private Equity &amp; Venture Capital Club. Several are estimates from press and registry sources: EQT's 88% is a back-calculation, and the split of its debt was never filed.</p>
+            <p>The last plan is an exercise, not a forecast. It keeps the €415m of debt flat and leaves out fees and the cash the company makes along the way. Educational use only.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
