@@ -142,7 +142,7 @@ main a::before { content: ""; position: absolute; inset: -.42em 0; } /* room for
 .projects > :not(.fall) { position: relative; padding-left: var(--pad); padding-right: var(--pad); }
 .projects > article, .small { margin-top: var(--gap); }
 .projects h2 + article { margin-top: clamp(28px, 3vw, 52px); }
-#experience, .projects [id] { scroll-margin-top: var(--air); }
+#experience, #theventurecity, #other-experience, .projects [id] { scroll-margin-top: var(--air); }
 #tokenized-fund { scroll-margin-top: calc(var(--air) + .95 * clamp(2.7rem, 5.2vw, 5rem) + clamp(28px, 3vw, 52px)); } /* with its title above */
 .cap { margin-top: .8em; line-height: 1.3; }
 
@@ -238,7 +238,8 @@ html:not(.js) p button { text-decoration: none; cursor: auto; font-weight: inher
 /* the line on the right. Without its script it is a plain index at the end of the page */
 .line { --touch: 0; background: var(--sky); color: #fff; padding: 0 var(--pad) 60px; }
 .line a { display: block; padding: .3em 0; }
-.line button { display: none; }
+.line .sub { padding-left: 1.1em; }
+.line.mast .only, .line button { display: none; }
 .line.mast { position: fixed; z-index: 5; background: none; padding: 0; top: 4vh; bottom: 4vh; right: max(18px, env(safe-area-inset-right)); width: 40px; outline-offset: 2px; }
 .line canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .line.mast a { position: absolute; right: 0; width: 100%; padding: 0; text-decoration: none; outline: none; }
@@ -305,12 +306,18 @@ html:not(.js) p button { text-decoration: none; cursor: auto; font-weight: inher
   .line.mast canvas { width: 14px; left: auto; right: 4px; height: calc(100% - 24px); top: 12px; }
   .line.mast button { display: block; position: absolute; inset: 0; width: 100%; touch-action: pan-y; }
   .line.mast .list { display: none; }
-  .line.mast.open .list { display: flex; flex-direction: column; justify-content: center; position: fixed; inset: 0 0 0 auto; width: min(100%, 25rem); padding: 20px 26px; background: var(--ink); overflow: auto; }
+  .line.mast.open .list { display: flex; flex-direction: column; position: fixed; inset: 0 0 0 auto; width: min(100%, 25rem); padding: 20px 26px; background: var(--ink); overflow: auto; }
   .line.mast.open button { position: fixed; z-index: 1; inset: 0 0 auto auto; width: 72px; height: 64px; }
   .line.mast.open button::after { content: "Close"; font-weight: 500; }
   .line.mast.open a, .line.mast.open a span { position: static; transform: none; visibility: visible; background: none; color: #fff; clip-path: none; padding: 0; white-space: normal; width: auto; height: auto; }
-  .line.mast.open a { padding: .46em 0; font-size: 1.24em; line-height: 1.16; }
-  .line.mast.open a[aria-current] span { font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+  .line.mast.open a { display: block; padding: min(.46em, 1.1vh) 0; font-size: 1.24em; line-height: 1.16; }
+  .line.mast.open .list::before, .line.mast.open .list::after { content: ""; margin: auto; } /* in the middle, or from the top if it does not fit */
+  .line.mast.open .list:has(.sub) a:not(.sub) span { font-weight: 700; }
+  .line.mast.open a:has(+ .sub):not(.sub) { padding-bottom: .2em; }
+  .line.mast.open .sub { font-size: 1.06em; padding: min(.4em, .85vh) 0 min(.4em, .85vh) 1.2em; }
+  .line.mast.open .sub + a:not(.sub) { margin-top: min(.5em, 1.2vh); }
+  @media (max-height: 610px) { .line.mast.open .list { padding-block: 12px; } .line.mast.open .sub { padding-block: .6vh; } }
+  .line.mast.open a[aria-current] span { text-decoration: underline; text-underline-offset: .2em; }
   .line.mast.open canvas { visibility: hidden; }
 }
 @media (min-width: 900px) and (max-height: 480px) { .who { top: 3vh; } }

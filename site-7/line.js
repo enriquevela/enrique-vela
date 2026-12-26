@@ -11,7 +11,9 @@ const G = growth(0.06, 30);
 export function line(nav, { jump } = {}) {
   nav.classList.add('mast');
   const root = document.documentElement;
-  const links = [...nav.querySelectorAll('a')];
+  const all = [...nav.querySelectorAll('a')];
+  const links = all.filter((a) => !a.classList.contains('only')); // the ones with a stretch of their own
+  const names = new Map(all.map((a) => [a, a.textContent.trim()]));
   const stops = links.map((a) => ({ a, el: document.querySelector(a.getAttribute('href')), group: a.dataset.group || a.textContent }));
   const grounds = [...document.querySelectorAll('[data-ground]')].map((el) => ({ el }));
   const opener = nav.querySelector('button');
@@ -38,8 +40,8 @@ export function line(nav, { jump } = {}) {
   // Where each section starts on the page, and where its stretch falls on the line.
   function measure() {
     const y = window.scrollY;
-    const all = root.scrollHeight;
-    const most = Math.max(1, all - window.innerHeight);
+    const tall = root.scrollHeight;
+    const most = Math.max(1, tall - window.innerHeight);
     W = c.clientWidth;
     H = c.clientHeight;
     s = pixels();
@@ -51,7 +53,14 @@ export function line(nav, { jump } = {}) {
       x.bottom = r.bottom + y;
       x.light = light(x.el);
     }
-    for (const x of stops) x.top = landing(x.el);
+    for (const x of stops) {
+      x.top = landing(x.el);
+      // three projects side by side are one stretch; on a phone each has its own place in the list
+      if (x.a.dataset.row) {
+        const name = touch() ? names.get(x.a) : x.a.dataset.row;
+        if (x.a.textContent !== name) { x.a.firstElementChild.textContent = name; x.a.setAttribute('aria-label', name); }
+      }
+    }
     stops[0].top = 0;
     // a little air between stretches, more between one kind of thing and the next
     const gap = (i) => (i ? (stops[i].group === stops[i - 1].group ? 5 : 15) : 0);
@@ -59,10 +68,10 @@ export function line(nav, { jump } = {}) {
     const top = 0;
     let at = top;
     stops.forEach((x, i) => {
-      const end = stops[i + 1]?.top ?? all;
+      const end = stops[i + 1]?.top ?? tall;
       at += gap(i);
       x.a0 = at;
-      at += ((H - air) * (end - x.top)) / all;
+      at += ((H - air) * (end - x.top)) / tall;
       x.a1 = at;
       x.from = Math.min(x.top, most - (stops.length - 1 - i));
       if (!touch()) Object.assign(x.a.style, { top: `${x.a0 - gap(i) / 2}px`, height: `${x.a1 - x.a0 + (gap(i) + gap(i + 1 < stops.length ? i + 1 : 0)) / 2}px` });
@@ -80,11 +89,8 @@ export function line(nav, { jump } = {}) {
     const x = stops[i];
     const end = stops[i + 1]?.from ?? stops.most;
     const m = x.a0 + (x.a1 - x.a0) * clamp((y - x.from) / Math.max(1, end - x.from));
-    if (i !== here || !x.a.hasAttribute('aria-current')) {
-      links.forEach((a) => a.removeAttribute('aria-current'));
-      x.a.setAttribute('aria-current', 'true');
-      here = i;
-    }
+    if (!nav.classList.contains('open') && (i !== here || !x.a.hasAttribute('aria-current'))) mark(x.a);
+    here = i;
     const now = performance.now();
     const dt = clamp((now - last) / 1000, 0, 0.05);
     last = now;
@@ -132,6 +138,10 @@ export function line(nav, { jump } = {}) {
     pace.now *= 0.9;
     if (lean > 0.02) ask();
   }
+  const mark = (a) => {
+    all.forEach((b) => b.removeAttribute('aria-current'));
+    a.setAttribute('aria-current', 'true');
+  };
   const ask = () => { if (!raf) raf = requestAnimationFrame(() => guard('line', paint)); };
 
   const heat = (i) => {
@@ -147,8 +157,7 @@ export function line(nav, { jump } = {}) {
     ask();
   };
 
-  function go(i, e) {
-    const { el } = stops[i];
+  function go(i, e, el = stops[i].el) {
     e?.preventDefault();
     close();
     const top = i ? landing(el) : 0;
@@ -163,6 +172,11 @@ export function line(nav, { jump } = {}) {
     a.addEventListener('focus', () => heat(i));
     a.addEventListener('click', (e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) go(i, e); });
   });
+  for (const a of all) {
+    if (links.includes(a)) continue;
+    a.tabIndex = -1;
+    a.addEventListener('click', (e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) go(-1, e, document.querySelector(a.getAttribute('href'))); });
+  }
   nav.addEventListener('pointerleave', () => { if (!nav.contains(document.activeElement)) heat(-1); });
   nav.addEventListener('focusout', (e) => { if (!nav.contains(e.relatedTarget)) { heat(-1); if (nav.classList.contains('open') && e.relatedTarget) close(); } });
 
@@ -170,13 +184,15 @@ export function line(nav, { jump } = {}) {
   nav.tabIndex = 0;
   nav.addEventListener('focus', () => { if (nav.matches(':focus-visible')) heat(here); });
   nav.addEventListener('keydown', (e) => {
-    const at = hot < 0 ? here : hot;
-    const to = { ArrowDown: at + 1, ArrowRight: at + 1, ArrowUp: at - 1, ArrowLeft: at - 1, Home: 0, End: links.length - 1 }[e.key];
+    const opened = nav.classList.contains('open');
+    const row = opened ? all : links;
+    const at = opened ? Math.max(0, all.indexOf(document.activeElement)) : hot < 0 ? here : hot;
+    const to = { ArrowDown: at + 1, ArrowRight: at + 1, ArrowUp: at - 1, ArrowLeft: at - 1, Home: 0, End: row.length - 1 }[e.key];
     if (to !== undefined) {
       e.preventDefault();
-      links[clamp(to, 0, links.length - 1)].focus({ preventScroll: true });
+      row[clamp(to, 0, row.length - 1)].focus({ preventScroll: !opened });
     } else if ((e.key === 'Enter' || e.key === ' ') && e.target === nav) go(at, e);
-    else if (e.key === ' ' && links.includes(e.target)) go(links.indexOf(e.target), e);
+    else if (e.key === ' ' && all.includes(e.target)) { e.preventDefault(); e.target.click(); }
     else if (e.key === 'Escape') { close(); nav.blur(); document.activeElement?.blur?.(); }
   });
 
@@ -186,7 +202,12 @@ export function line(nav, { jump } = {}) {
     before = document.activeElement;
     nav.classList.add('open');
     opener.setAttribute('aria-expanded', 'true');
-    links[here].focus({ preventScroll: true });
+    // the place you are at, among everything on the list
+    let now = all[0];
+    for (const a of all.slice(1)) if (landing(document.querySelector(a.getAttribute('href'))) <= window.scrollY + 2) now = a;
+    if (stops[here] === stops[stops.length - 1]) now = stops[here].a; // the last one may never reach the top
+    mark(now);
+    now.focus({ preventScroll: true });
     setTimeout(() => document.addEventListener('pointerdown', outside, true), 0);
   }
   function close() {
@@ -197,6 +218,7 @@ export function line(nav, { jump } = {}) {
     heat(-1);
     before?.focus?.({ preventScroll: true });
     before = null;
+    ask();
   }
   function outside(e) { if (!nav.contains(e.target)) { e.preventDefault(); close(); } }
   opener.addEventListener('click', () => (nav.classList.contains('open') ? close() : open()));
