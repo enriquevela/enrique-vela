@@ -179,6 +179,7 @@ main a::before { content: ""; position: absolute; inset: -.42em 0; } /* room for
 .chart p.c2 { top: calc(var(--room) + var(--h) * .54483); }
 .chart p.c3 { top: calc(var(--room) + 5px); }
 .flame { position: absolute !important; --r: calc(var(--room) * 1.3); width: calc(var(--r) * 2); height: calc(var(--r) * 2); left: calc(72% + var(--w) / 2 - var(--r)); top: calc(var(--room) - var(--r) * 1.222); }
+.idealista .say { z-index: 1; } /* the chart and the light of its flame reach over it, and would keep the press on its small number */
 .idealista .body { margin-top: 26px; }
 
 .candle { height: 260px; margin: 0 calc(var(--pad) * -1); }
