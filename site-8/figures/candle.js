@@ -4,8 +4,8 @@ import { board, clamp, hand } from '../stage.js';
 import { Flame, halo } from '../flame.js';
 
 const LEFT = 0.3; // of the candle, when the company lists
-const HOLD = 600; // ms it stays whole, for you to read what it is
-const BURN = 2400;
+const HOLD = 430; // ms it stays whole, for you to read what it is
+const BURN = 1720;
 
 export default function candle(p) {
   const { memo } = p;

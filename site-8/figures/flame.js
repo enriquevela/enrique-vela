@@ -3,7 +3,7 @@
 import { board, clamp, hand } from '../stage.js';
 import { Flame, halo } from '../flame.js';
 
-const LIT = 2350; // ms after the story starts, the same as in the style sheet
+const LIT = 1685; // ms after the story starts, the same as in the style sheet
 
 export default function flame(p) {
   const chart = p.box.parentElement;
@@ -14,7 +14,7 @@ export default function flame(p) {
   hand(p, (x, y, k, dx) => { push += dx * 5 * k; });
   const size = () => {
     if (chart.dataset.state === 'wait') return 0;
-    const k = chart.dataset.state ? clamp((performance.now() - chart.dataset.since - LIT) / 650) : 1;
+    const k = chart.dataset.state ? clamp((performance.now() - chart.dataset.since - LIT) / 465) : 1;
     return 1 - (1 - k) ** 3;
   };
   return {

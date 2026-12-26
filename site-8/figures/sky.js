@@ -39,14 +39,7 @@ export default function sky(p) {
   let t = 0;
   // It is under the horizon until you get here, and then it rises. Without movement, it is there from the start.
   memo.lat ??= calm.matches ? goal() : UNDER;
-  // Two of the places see almost the same sky: it sets a little and comes back, so that you notice you have moved.
-  let dip = 0;
-  let from = goal();
-  for (const x of buttons) x.addEventListener('click', () => {
-    if (calm.matches) p.run('frame', 0, 0);
-    else if (from !== goal() && Math.abs(from - goal()) < 3) dip = 1;
-    from = goal();
-  }, { signal: p.signal });
+  if (calm.matches) for (const x of buttons) x.addEventListener('click', () => p.run('frame', 0, 0), { signal: p.signal });
   return {
     resize: b.fit,
     frame(dt) {
@@ -55,9 +48,7 @@ export default function sky(p) {
       memo.up ||= calm.matches || p.box.getBoundingClientRect().bottom < window.innerHeight * 1.2;
       if (memo.up) memo.lat += (goal() - memo.lat) * (calm.matches ? 1 : 1 - Math.exp(-dt * 1.9));
       const k = Math.min(w / 29.5, (h - 22) / 25);
-      dip = Math.max(0, dip - dt * 0.9);
-      const lat = memo.lat + 8 * Math.sin(Math.PI * dip) ** 2;
-      const at = (s) => { const [x, y] = place(s, lat); return [w / 2 + x * k, h - y * k]; };
+      const at = (s) => { const [x, y] = place(s, memo.lat); return [w / 2 + x * k, h - y * k]; };
       g.clearRect(0, 0, w, h);
       g.beginPath();
       OUT.map((n) => at(S[n])).forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));

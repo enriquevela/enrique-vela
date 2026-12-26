@@ -120,6 +120,8 @@ main a::before { content: ""; position: absolute; inset: -.42em 0; } /* room for
 .job header p, .club header p, .jobs .when { margin-top: .45em; text-wrap: balance; }
 .did > p:first-child { font-size: 1.42em; line-height: 1.22; text-wrap: balance; }
 .points { margin-top: .9em; }
+.points:first-child { margin-top: .2em; }
+.jobs .points { margin-top: .6em; }
 .points li { position: relative; padding-left: 1.15em; text-wrap: balance; }
 .points li + li { margin-top: .38em; }
 .points li::before { content: ""; position: absolute; left: 0; top: .42em; width: .44em; height: .54em; background: var(--sea); clip-path: polygon(0 0, 100% 100%, 0 100%); } /* a small sail, like the ones on the sliders */
@@ -141,9 +143,11 @@ main a::before { content: ""; position: absolute; inset: -.42em 0; } /* room for
 .dusk { position: sticky; top: 0; height: 100vh; max-height: 100%; background: var(--night); opacity: 0; }
 .projects > :not(.fall) { position: relative; padding-left: var(--pad); padding-right: var(--pad); }
 .projects > article, .small { margin-top: var(--gap); }
-.projects h2 + article { margin-top: clamp(28px, 3vw, 52px); }
+.projects h2 + article, .projects > .other + article { margin-top: clamp(28px, 3vw, 52px); }
+.projects > .other { margin-top: var(--gap); }
 #experience, #theventurecity, #other-experience, .projects [id] { scroll-margin-top: var(--air); }
 #tokenized-fund { scroll-margin-top: calc(var(--air) + .95 * clamp(2.7rem, 5.2vw, 5rem) + clamp(28px, 3vw, 52px)); } /* with its title above */
+#debt-simulator { scroll-margin-top: calc(var(--air) + clamp(1.9rem, 3.1vw, 3rem) + clamp(28px, 3vw, 52px)); }
 .cap { margin-top: .8em; line-height: 1.3; }
 
 .pieces { aspect-ratio: 1.42; transform: scaleX(-1); }
@@ -162,11 +166,11 @@ main a::before { content: ""; position: absolute; inset: -.42em 0; } /* room for
 .chart i.c2 { --open: .024; }
 .chart[data-state="wait"] i.c1 { transform: scaleY(var(--open)); }
 .chart[data-state="wait"] :is(i.c2, i.c3, p.c2, p.c3, .still) { opacity: 0; }
-.chart[data-state="go"] i.c1 { animation: grow .85s cubic-bezier(.5, 0, .2, 1) .25s backwards; }
-.chart[data-state="go"] i.c2 { animation: appear .15s 1.1s backwards, grow .85s cubic-bezier(.5, 0, .2, 1) 1.3s backwards; }
-.chart[data-state="go"] p.c2 { animation: appear .2s 1.1s backwards; }
-.chart[data-state="go"] i.c3, .chart[data-state="go"] p.c3 { animation: appear .2s 2.15s backwards; }
-.chart[data-state="go"] .still { animation: appear .5s 2.35s backwards; }
+.chart[data-state="go"] i.c1 { animation: grow .61s cubic-bezier(.5, 0, .2, 1) .18s backwards; }
+.chart[data-state="go"] i.c2 { animation: appear .11s .79s backwards, grow .61s cubic-bezier(.5, 0, .2, 1) .93s backwards; }
+.chart[data-state="go"] p.c2 { animation: appear .14s .79s backwards; }
+.chart[data-state="go"] i.c3, .chart[data-state="go"] p.c3 { animation: appear .14s 1.54s backwards; }
+.chart[data-state="go"] .still { animation: appear .36s 1.685s backwards; }
 @keyframes grow { from { transform: scaleY(var(--open)); } }
 @keyframes appear { from { opacity: 0; } }
 .chart p { position: absolute; line-height: 1.18; white-space: nowrap; font-size: .95em; padding-top: 10px; }
@@ -186,7 +190,6 @@ main a::before { content: ""; position: absolute; inset: -.42em 0; } /* room for
 .spotify .say, .brain .say { margin-bottom: .8em; }
 
 .watch { aspect-ratio: 1; cursor: crosshair; }
-.ask { font-weight: 700; font-size: 1.2em; line-height: 1.22; }
 
 .loansail { aspect-ratio: 1.9; }
 .dials { margin-top: 1em; display: grid; gap: .3em var(--col); }
@@ -206,7 +209,8 @@ html:not(.js) p button { text-decoration: none; cursor: auto; font-weight: inher
 .small { display: grid; gap: 56px var(--col); }
 .small .fig { aspect-ratio: 1.5; }
 .small .cap { margin-top: .6em; opacity: .86; }
-.small h3 { margin-top: .55em; font-size: clamp(1.7rem, 2.3vw, 2.3rem); }
+.debt h4, .small h4 { font-size: clamp(1.7rem, 2.3vw, 2.3rem); line-height: 1; letter-spacing: -.016em; text-wrap: balance; }
+.small h4 { margin-top: .55em; }
 .small p { margin-top: .5em; }
 
 /* studies: a school record */
@@ -292,6 +296,7 @@ html:not(.js) p button { text-decoration: none; cursor: auto; font-weight: inher
   .who h1 { font-size: clamp(2.5rem, 11.6vw, 4.6rem); }
   .who p { font-size: clamp(1.18rem, 5.2vw, 2rem); }
   .who .now { font-size: clamp(1.02rem, 4.35vw, 1.6rem); line-height: 1.24; margin-top: .5em; }
+  .who .now + .now { margin-top: .4em; }
   .hero .fig { position: relative; inset: auto; flex: 1; min-height: 0; margin-top: 6px; --mast: .2; --wide: .78; }
   .hero .fig::after { width: 5px; left: calc(var(--mast) * 100% - 5px); }
   .lead { margin-top: 1em; }
@@ -447,6 +452,7 @@ html:not(.js) p button { text-decoration: none; cursor: auto; font-weight: inher
 .play h1 { font-size: clamp(2.6rem, min(4.7vw, 9vh), 4.9rem); line-height: .94; letter-spacing: -.026em; }
 .play h2 { font-size: clamp(1.8rem, 2.5vw, 2.6rem); line-height: 1; letter-spacing: -.018em; }
 .play .lede { font-size: 1.16em; }
+.play .by { font-weight: 500; font-size: .94em; margin-top: .6em; }
 .play h2 + p { margin-top: .6em; }
 .play p + p { margin-top: .7em; }
 .stops { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -508,12 +514,12 @@ html:not(.js) .from, html:not(.js) .jobs-of, html:not(.js) .flow .turn, html:not
 @media (min-width: 900px) {
   .case .home { position: absolute; top: 0; left: 0; z-index: 2; }
   .scene { display: grid; grid-template-columns: 5fr 7fr; grid-template-rows: auto 1fr; column-gap: var(--col); }
-  .scene > header { padding-top: clamp(74px, 12vh, 130px); }
+  .scene > header { padding-top: clamp(66px, 9.4vh, 116px); }
   .scene > .board { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 0; height: 100vh; min-height: 560px; max-height: 1000px; padding: clamp(24px, 5vh, 56px) 0 clamp(14px, 3vh, 34px); display: flex; flex-direction: column; }
   .board .plot { flex: 1; height: auto; margin-top: 14px; }
   .plot.company { height: 210px; margin-top: -26px; }
-  .tale { margin-top: clamp(20px, 3.6vh, 40px); }
-  .play .dials input { height: 38px; }
+  .tale { margin-top: clamp(16px, 2.8vh, 34px); }
+  .play .dials input { height: 34px; }
   .fine, .second { display: grid; grid-template-columns: 5fr 7fr; column-gap: var(--col); align-items: start; }
 }
 
