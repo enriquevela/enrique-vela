@@ -145,6 +145,19 @@ guard('light', () => {
   light();
 });
 
+// What the name means: a sheet over the page. It closes with its button, with Esc or by pressing outside it.
+guard('meaning', () => {
+  const sheet = $('#meaning');
+  const door = $('[data-meaning]');
+  if (!sheet.showModal) { door.hidden = true; return; }
+  const outside = (e) => { const r = sheet.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+  let out = false;
+  door.addEventListener('click', () => { sheet.showModal(); sheet.scrollTop = 0; sheet.focus({ preventScroll: true }); });
+  $('.shut button', sheet).addEventListener('click', () => sheet.close());
+  sheet.addEventListener('pointerdown', (e) => { out = outside(e); }); // selecting text and letting go outside is not a way out
+  sheet.addEventListener('click', (e) => { if (out && e.target === sheet && outside(e)) sheet.close(); });
+});
+
 import('./line.js').then(({ line }) => line($('.line'))).catch((e) => {
   console.warn('line:', e);
   $('.line').classList.remove('mast');
