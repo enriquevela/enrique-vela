@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" class="case">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Idealista, candle by candle, by Enrique Vela</title>
+<meta name="description" content="Three private equity firms in a row bought Idealista. Each deal is a candle drawn to scale, and the last one is yours to close.">
+<meta name="theme-color" content="#06121b">
+<meta property="og:title" content="Idealista, candle by candle, by Enrique Vela">
+<meta property="og:description" content="Three private equity firms in a row bought Idealista. Each deal is a candle drawn to scale, and the last one is yours to close.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://enriquevela.com/idealista/">
+<meta property="og:image" content="https://enriquevela.com/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://enriquevela.com/idealista/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../site-6/site.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<p class="home"><a href="../#idealista">Enrique Vela</a></p>
+<main class="play">
+  <div class="scene">
+  <header>
+    <h1>Idealista, candle by candle</h1>
+    <p class="lede">Each candle opens at what one private equity firm paid and closes at what the next one paid.</p>
+  </header>
+
+  <div class="board">
+    <p class="stops" role="tablist" aria-label="Deals"><button type="button" role="tab" id="tab-0" aria-controls="stop-0" data-go="0">2015 <span>Apax</span></button> <button type="button" role="tab" id="tab-1" aria-controls="stop-1" data-go="1">2020 <span>EQT</span></button> <button type="button" role="tab" id="tab-2" aria-controls="stop-2" data-go="2">2021 <span>Two slices</span></button> <button type="button" role="tab" id="tab-3" aria-controls="stop-3" data-go="3">2024 <span>Cinven</span></button> <button type="button" role="tab" id="tab-4" aria-controls="stop-4" data-go="4">Your turn</button></p>
+    <div class="plot" data-plot>
+      <div class="fig torch" data-figure="torch"></div>
+      <svg role="img" aria-label="Three candlesticks drawn to scale: Apax from €235M to €1.32B, EQT from €1.32B to €2.9B, and Cinven’s, which is still open."></svg>
+      <div class="grip" data-grip role="slider" tabindex="0" aria-label="The flame of the last candle. Up and down, the profit at the sale; left and right, the years" aria-valuemin="50" aria-valuemax="270" aria-valuenow="150" hidden></div>
+    </div>
+    <p class="cap"><span data-cap>Drag the flame: up for more profit, right for more years. </span>White is what profit added; <span class="tint">blue</span>, the higher multiple. The first candle is drawn at 12.5x, the middle of its range.</p>
+  </div>
+
+  <div class="tale">
+    <section id="stop-0" role="tabpanel" aria-labelledby="tab-0" data-stop="0">
+      <h2>Apax buys for €235M</h2>
+      <p>July 2015: about 80% of Spain’s leading property portal, at 10 to 15 times EBITDA. Management keeps the rest.</p>
+      <p class="turn"><button type="button" data-go="1">Next, 2020</button></p>
+    </section>
+    <section id="stop-1" role="tabpanel" aria-labelledby="tab-1" data-stop="1">
+      <h2>EQT pays €1.32B</h2>
+      <p>Covid stops the IPO, and EQT wins the auction in September 2020 at 26.4 times EBITDA.</p>
+      <p>Revenue tripled. Even so, between half and three quarters of the €1,085M added came from <span class="tint">the higher multiple</span>.</p>
+      <p class="own">EQT 88%, management 12%</p>
+      <p class="turn"><button type="button" data-go="2">Next, 2021</button></p>
+    </section>
+    <section id="stop-2" role="tabpanel" aria-labelledby="tab-2" data-stop="2">
+      <h2>EQT sells two slices</h2>
+      <p>Within five months, about 11% goes to Oakley for €175M and about 17% back to Apax for €250M.</p>
+      <p>Both later doubled their money: 2.1 times each.</p>
+      <p class="own">EQT 60%, Apax 17%, Oakley 11%, management 12%</p>
+      <p class="turn"><button type="button" data-go="3">Next, 2024</button></p>
+    </section>
+    <section id="stop-3" role="tabpanel" aria-labelledby="tab-3" data-stop="3">
+      <h2>Cinven pays €2.9B</h2>
+      <p>EBITDA has gone from about €50M to €94M. EQT sells control and keeps 18%.</p>
+      <p>This time growth did the work: of the €1,580M added, only €416M came from <span class="tint">the higher multiple</span>.</p>
+      <p class="own">Cinven 70%, EQT 18%, management 12%</p>
+      <p class="turn"><button type="button" data-go="4">Next, your turn</button></p>
+    </section>
+    <section id="stop-4" role="tabpanel" aria-labelledby="tab-4" data-stop="4">
+      <h2>Now you close it</h2>
+      <p>Cinven, EQT and management hold €2,485M of equity. Drag the flame to the price you think they can get.</p>
+      <dl class="sums result" aria-live="polite">
+        <div class="first"><dt>return a year</dt><dd data-out="irr">11%</dd></div>
+        <div><dt>their money</dt><dd data-out="moic">1.7x</dd></div>
+        <div><dt>yearly profit growth</dt><dd data-out="growth">10%</dd></div>
+      </dl>
+      <div class="dials">
+        <label><span>EBITDA at the sale</span><output data-out="e">€150M</output><input type="range" data-in="e" min="50" max="270" step="1" value="150"></label>
+        <label><span>Multiple at the sale</span><output data-out="m">30.8x</output><input type="range" data-in="m" min="8" max="40" step="0.1" value="30.8"></label>
+        <p class="ticks" aria-hidden="true"><span style="--at: .1469">12.7x<br>median</span><span style="--at: .4219">21.5x<br>top quarter</span><span style="--at: .7125">30.8x<br>Cinven</span></p>
+        <label><span>Years held</span><output data-out="years">5</output><input type="range" data-in="years" min="3" max="8" step="1" value="5"></label>
+      </div>
+      <p data-out="next"></p>
+      <p class="cap">The marks: what private equity paid for European tech, media and telecom, 2018 to 2024. Under EQT, profit grew about 17% a year.</p>
+    </section>
+  </div>
+  </div>
+
+  <footer class="fine">
+    <ul class="doors">
+      <li><a class="main" href="../documents/Idealista_The_SBO_Company.pdf">Read the full case (PDF)</a></li>
+      <li><a href="../spotify/">Spotify’s billion, month by month</a></li>
+      <li><a href="../#projects">All projects</a></li>
+    </ul>
+    <div class="text">
+      <p>Figures from the case by Alejandro de Frutos Lázaro and Enrique Vela for the Comillas Private Equity &amp; Venture Capital Club. Several are estimates from press and registry sources; EQT’s 88% is a back-calculation.</p>
+      <p>The last candle is an exercise, not a forecast: debt stays at €415M, without fees or the cash made along the way. Educational use only.</p>
+    </div>
+  </footer>
+</main>
+<script type="module" src="../site-6/idealista.js" onerror="document.documentElement.classList.remove('js')"></script>
+</body>
+</html>

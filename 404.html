@@ -1,14 +1,20 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Enrique Vela</title>
-    <script>
-      // Unknown paths: send /cv, /projects, /contact to their section on the single page; anything else to home.
-      var p = location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
-      var routes = { cv: 'experience', projects: 'projects', contact: 'contact' };
-      location.replace(routes[p] ? '/#' + routes[p] : '/');
-    </script>
-  </head>
-  <body><a href="/">Enrique Vela</a></body>
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found, Enrique Vela</title>
+<link rel="stylesheet" href="/site-6/site.css">
+<style>html, body { background: var(--sea); }  body { color: #fff; padding: 12vh var(--pad); } h1 { font-size: 3rem; } p { margin-top: 1em; } ::selection { background: rgba(255, 255, 255, .99); color: var(--sea); }</style>
+<script>
+/* old addresses, and addresses typed with capital letters */
+var p = location.pathname.replace(/^\/(vela\/)?|\/+$/g, ''), old = { cv: 'experience', projects: 'projects', contact: 'contact', cases: 'projects' }[p.toLowerCase()];
+if (old) location.replace('/#' + old); else if (p !== p.toLowerCase()) location.replace('/' + p.toLowerCase() + '/');
+</script>
+</head>
+<body>
+<h1>Nothing here</h1>
+<p><a href="/">Back to Enrique Vela</a></p>
+</body>
 </html>

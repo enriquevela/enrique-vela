@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" class="case">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spotify’s billion, month by month, by Enrique Vela</title>
+<meta name="description" content="In 2016 Spotify borrowed $1B that grew dearer every six months it stayed private. Move the flame to another listing date and see what the lenders collect.">
+<meta name="theme-color" content="#06121b">
+<meta property="og:title" content="Spotify’s billion, month by month, by Enrique Vela">
+<meta property="og:description" content="In 2016 Spotify borrowed $1B that grew dearer every six months it stayed private. Move the flame to another listing date and see what the lenders collect.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://enriquevela.com/spotify/">
+<meta property="og:image" content="https://enriquevela.com/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://enriquevela.com/spotify/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../site-6/site.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<p class="home"><a href="../#spotify">Enrique Vela</a></p>
+<main class="play">
+  <div class="scene">
+  <header>
+    <h1>Spotify’s billion, month by month</h1>
+    <p class="lede">In April 2016 Spotify borrowed $1B that would turn into shares when it listed. The longer it waited, the more the lenders collected.</p>
+  </header>
+
+  <div class="board">
+    <div class="plot" data-plot="months">
+      <svg role="img" aria-label="A row of 61 candles, one for each month from April 2016 to April 2021. Each is as tall as what the lenders would collect if Spotify listed that month, and each is taller than the one before."></svg>
+      <div class="fig torch" data-figure="torch"></div>
+      <div class="grip across" data-grip aria-hidden="true"></div>
+    </div>
+    <div class="dials">
+      <label><span>Listing date</span><output data-out="date">April 2018</output><input type="range" data-in="t" min="6" max="60" step="1" value="24"></label>
+    </div>
+    <p class="turn"><button type="button" data-play>Play the five years</button> <button type="button" data-t="24">Back to the real date</button></p>
+    <p class="cap"><span class="lent">Grey</span> is the $1B they lent; <span class="tint">blue</span>, the interest; white, what the discount adds.</p>
+  </div>
+
+  <div class="tale">
+    <h2 data-out="title">Listed in April 2018</h2>
+    <dl class="sums result four" aria-live="polite">
+      <div class="first"><dt>return a year</dt><dd data-out="irr">23%</dd></div>
+      <div><dt data-out="what">value of their shares</dt><dd data-out="worth">$1,521M</dd></div>
+      <div><dt>owed, with interest</dt><dd data-out="owed">$1,103M</dd></div>
+      <div><dt>discount on the shares</dt><dd data-out="discount">27.5%</dd></div>
+    </dl>
+    <p data-out="waiting"></p>
+    <p class="cap">Spotify did not wait: it swapped the note for shares in December 2017 and January 2018, and listed on 3 April. The case puts the lenders at about 22% a year.</p>
+  </div>
+  </div>
+
+  <section class="second">
+    <div>
+      <h2>The share price cancels out</h2>
+      <p data-out="versus">The lenders collect the same whatever the price: a lower one only means more shares.</p>
+    </div>
+    <div class="against">
+      <div class="plot company" data-plot="company">
+        <svg role="img" aria-label="Spotify as one long candle, to scale. The part that has burned is the lenders’ share."></svg>
+        <div class="fig torch" data-figure="torch"></div>
+      </div>
+      <div class="dials">
+        <label><span>Value of Spotify at the listing</span><output data-out="v">$26.5B</output><input type="range" data-in="v" min="0" max="1000" step="1" value="698"></label>
+      </div>
+      <p class="turn"><button type="button" data-v="8500">$8.5B, June 2015 round</button> <button type="button" data-v="26500">$26.5B, first day of trading</button></p>
+    </div>
+  </section>
+
+  <footer class="fine">
+    <ul class="doors">
+      <li><a class="main" href="../documents/Spotify_Financing_Journey.pdf">Read the full case (PDF)</a></li>
+      <li><a href="../idealista/">Idealista, candle by candle</a></li>
+      <li><a href="../#projects">All projects</a></li>
+    </ul>
+    <div class="text">
+      <p>Terms from the case by Eduardo Diosdado, Jaime Fernández, Carla Höhne, Daniel Maestre, Chloe Tomasiak and Enrique Vela for the Comillas Private Equity &amp; Venture Capital Club; discount dates and payment at maturity, from <a href="https://www.sec.gov/Archives/edgar/data/1639920/000119312518063434/d494294df1.htm">Spotify’s F-1</a>.</p>
+      <p>Simplified: any listing converts the note, interest compounds once a year, and a price cap that could have given the lenders more is left out. Educational use only.</p>
+    </div>
+  </footer>
+</main>
+<script type="module" src="../site-6/spotify.js" onerror="document.documentElement.classList.remove('js')"></script>
+</body>
+</html>
